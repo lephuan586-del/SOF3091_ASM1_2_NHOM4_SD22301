@@ -1,0 +1,26 @@
+[
+  {
+    "name": "ThemDoUong_HopLe",
+    "drinkName": "Trà Đào Auto",
+    "price": "35000",
+    "description": "Món tạo bởi kiểm thử tự động",
+    "expectedOutcome": "success",
+    "expectedMessage": ""
+  },
+  {
+    "name": "ThemDoUong_BoTrongTen_BaoLoi",
+    "drinkName": "",
+    "price": "35000",
+    "description": "Thiếu tên",
+    "expectedOutcome": "error",
+    "expectedMessage": "Vui lòng nhập tên đồ uống"
+  },
+  {
+    "name": "ThemDoUong_GiaBangKhong_BaoLoi",
+    "drinkName": "Món Giá 0",
+    "price": "0",
+    "description": "Giá không hợp lệ",
+    "expectedOutcome": "error",
+    "expectedMessage": "Giá phải lớn hơn 0"
+  }
+]

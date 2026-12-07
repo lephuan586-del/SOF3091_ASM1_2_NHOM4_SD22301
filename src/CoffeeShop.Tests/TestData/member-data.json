@@ -1,0 +1,38 @@
+[
+  {
+    "name": "DangKyHoiVien_HopLe",
+    "fullName": "Nguyễn Văn Hội Viên",
+    "phone": "AUTO_UNIQUE_PHONE",
+    "email": "hoivien.auto@domixi.com",
+    "consent": true,
+    "expectedOutcome": "success",
+    "expectedMessage": ""
+  },
+  {
+    "name": "DangKyHoiVien_BoTrongHoTen_BaoLoi",
+    "fullName": "",
+    "phone": "0988776655",
+    "email": "test@domixi.com",
+    "consent": true,
+    "expectedOutcome": "error",
+    "expectedMessage": "Vui lòng nhập họ tên"
+  },
+  {
+    "name": "DangKyHoiVien_SoDienThoaiSai_BaoLoi",
+    "fullName": "Trần Văn B",
+    "phone": "09123",
+    "email": "test@domixi.com",
+    "consent": true,
+    "expectedOutcome": "error",
+    "expectedMessage": "Số điện thoại phải gồm 10 chữ số"
+  },
+  {
+    "name": "DangKyHoiVien_ChuaDongYLuuThongTin_BaoLoi",
+    "fullName": "Lê Thị C",
+    "phone": "0988776644",
+    "email": "test@domixi.com",
+    "consent": false,
+    "expectedOutcome": "error",
+    "expectedMessage": "Khách phải đồng ý lưu thông tin"
+  }
+]

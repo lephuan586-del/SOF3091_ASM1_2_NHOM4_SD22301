@@ -1,0 +1,16 @@
+[
+  {
+    "name": "ThemDanhMuc_HopLe",
+    "categoryName": "Trà Sữa Auto",
+    "description": "Danh mục tạo bởi kiểm thử tự động",
+    "expectedOutcome": "success",
+    "expectedMessage": ""
+  },
+  {
+    "name": "ThemDanhMuc_BoTrongTen_BaoLoi",
+    "categoryName": "",
+    "description": "Không có tên",
+    "expectedOutcome": "error",
+    "expectedMessage": "Tên danh mục bắt buộc"
+  }
+]

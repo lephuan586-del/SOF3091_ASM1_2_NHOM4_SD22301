@@ -1,0 +1,51 @@
+[
+  {
+    "name": "DangNhap_QuanLy_HopLe",
+    "email": "manager@domixi.com",
+    "password": "Manager@123",
+    "expectedOutcome": "success_manager",
+    "expectedMessage": ""
+  },
+  {
+    "name": "DangNhap_NhanVien_HopLe",
+    "email": "staff@domixi.com",
+    "password": "Staff@123",
+    "expectedOutcome": "success_employee",
+    "expectedMessage": ""
+  },
+  {
+    "name": "DangNhap_SaiMatKhau_BaoLoi",
+    "email": "manager@domixi.com",
+    "password": "SaiMatKhau123",
+    "expectedOutcome": "error",
+    "expectedMessage": "Tên đăng nhập hoặc mật khẩu không đúng"
+  },
+  {
+    "name": "DangNhap_EmailKhongTonTai_BaoLoi",
+    "email": "khongtontai@domixi.com",
+    "password": "Manager@123",
+    "expectedOutcome": "error",
+    "expectedMessage": "Tên đăng nhập hoặc mật khẩu không đúng"
+  },
+  {
+    "name": "DangNhap_EmailSaiDinhDang_BaoLoi",
+    "email": "email_khong_hop_le",
+    "password": "Manager@123",
+    "expectedOutcome": "error",
+    "expectedMessage": "Email không hợp lệ"
+  },
+  {
+    "name": "DangNhap_BoTrongEmail_BaoLoi",
+    "email": "",
+    "password": "Manager@123",
+    "expectedOutcome": "error",
+    "expectedMessage": "Vui lòng nhập email"
+  },
+  {
+    "name": "DangNhap_BoTrongMatKhau_BaoLoi",
+    "email": "manager@domixi.com",
+    "password": "",
+    "expectedOutcome": "error",
+    "expectedMessage": "Vui lòng nhập mật khẩu"
+  }
+]
