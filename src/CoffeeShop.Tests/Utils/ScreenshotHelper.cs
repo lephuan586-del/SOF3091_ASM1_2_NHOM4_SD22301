@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using CoffeeShop.Tests.Reporting;
 using OpenQA.Selenium;
 
 namespace CoffeeShop.Tests.Utils
@@ -9,17 +10,10 @@ namespace CoffeeShop.Tests.Utils
         {
             try
             {
-                var dir = new DirectoryInfo(AppContext.BaseDirectory);
-                while (dir != null && !File.Exists(Path.Combine(dir.FullName, "CoffeeShop.sln")) && dir.Parent != null)
-                {
-                    dir = dir.Parent;
-                }
+                var screenshotsDir = !string.IsNullOrEmpty(ReportCollector.CurrentRunDir)
+                    ? Path.Combine(ReportCollector.CurrentRunDir, "Screenshots")
+                    : Path.Combine(ReportCollector.FindSolutionRoot(), "TestResults", "Screenshots");
 
-                var rootDir = dir != null && File.Exists(Path.Combine(dir.FullName, "CoffeeShop.sln"))
-                    ? dir.FullName
-                    : AppContext.BaseDirectory;
-
-                var screenshotsDir = Path.Combine(rootDir, "TestResults", "Screenshots");
                 if (!Directory.Exists(screenshotsDir))
                 {
                     Directory.CreateDirectory(screenshotsDir);

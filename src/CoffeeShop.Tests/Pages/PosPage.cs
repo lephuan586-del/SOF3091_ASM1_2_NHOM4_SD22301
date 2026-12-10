@@ -218,5 +218,74 @@ namespace CoffeeShop.Tests.Pages
         }
 
         public string GetPayErrorText() => IsDisplayed(_payError) ? GetText(_payError).Trim() : string.Empty;
+
+        public void AddDrinkByName(string drinkName, int qty = 1)
+        {
+            for (int i = 0; i < qty; i++)
+            {
+                var card = Wait.Until(d =>
+                {
+                    var cards = d.FindElements(_drinkCards);
+                    return cards.FirstOrDefault(c =>
+                        c.FindElement(By.CssSelector(".d-name")).Text.Trim()
+                            .Equals(drinkName, StringComparison.OrdinalIgnoreCase));
+                });
+                card!.Click();
+            }
+            Wait.Until(d => d.FindElements(_cartLines).Count > 0);
+        }
+
+        public void OpenOptionsForDrink(string drinkName)
+        {
+            var card = Wait.Until(d =>
+            {
+                var cards = d.FindElements(_drinkCards);
+                return cards.FirstOrDefault(c =>
+                    c.FindElement(By.CssSelector(".d-name")).Text.Trim()
+                        .Equals(drinkName, StringComparison.OrdinalIgnoreCase));
+            });
+            card!.FindElement(By.CssSelector(".opt-btn")).Click();
+            Wait.Until(d => d.FindElement(_optModal).GetAttribute("class")?.Contains("show") == true);
+        }
+
+        public void UsePoints(int points)
+        {
+            var sw = WaitVisible(By.Id("usePoints"));
+            if (!sw.Selected) sw.Click();
+            var inp = WaitVisible(By.Id("pointsUsed"));
+            inp.Clear();
+            inp.SendKeys(points.ToString());
+            inp.SendKeys(Keys.Tab);
+        }
+
+        public void SelectPaymentMethod(string method)
+        {
+            Click(By.CssSelector($".pay-method[data-m='{method}']"));
+        }
+
+        public void EnterCashViaKeypad(int amount)
+        {
+            Click(By.CssSelector(".pay-key[data-key='C']"));
+            foreach (char ch in amount.ToString())
+            {
+                Click(By.CssSelector($".pay-key[data-key='{ch}']"));
+            }
+        }
+
+        public void SetConfirmReceived(bool isChecked)
+        {
+            SetCheckbox(By.Id("confirmReceived"), isChecked);
+        }
+
+        public bool IsConfirmPayEnabled() => WaitVisible(_confirmPayBtn).Enabled;
+
+        public void ClickConfirmPay() => Click(_confirmPayBtn);
+
+        public LoginPage Logout()
+        {
+            Click(By.CssSelector("a[href*='/Login/Logout'], form[action*='/Login/Logout'] button"));
+            WaitUrlContains("/Login/Login");
+            return new LoginPage(Driver, Wait);
+        }
     }
 }

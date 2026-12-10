@@ -6,6 +6,8 @@ namespace CoffeeShop.Tests.Tests
 {
     [TestFixture]
     [Category("POS")]
+    [Category("Legacy")]
+    [Explicit("Legacy test - tách khỏi bộ 202 TC theo kịch bản")]
     public class PosSalesTests : BaseTest
     {
         [Test]

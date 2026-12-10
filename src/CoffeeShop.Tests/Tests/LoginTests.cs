@@ -7,6 +7,8 @@ namespace CoffeeShop.Tests.Tests
 {
     [TestFixture]
     [Category("Auth")]
+    [Category("Legacy")]
+    [Explicit("Legacy test - tách khỏi bộ 202 TC theo kịch bản")]
     public class LoginTests : BaseTest
     {
         public static IEnumerable<TestCaseData> GetLoginTestData()
