@@ -58,5 +58,20 @@
     "PdfPath": "C:\\Users\\Admin\\Desktop\\SOF3091_ASM1_2_NHOM4_SD22301\\TestReports\\Run_20261210_195703\\BaoCaoKiemThu_Run_20261210_195703.pdf",
     "ResultsJsonPath": "C:\\Users\\Admin\\Desktop\\SOF3091_ASM1_2_NHOM4_SD22301\\TestReports\\Run_20261210_195703\\results.json",
     "MachineName": "ADMIN"
+  },
+  {
+    "RunId": "Run_20261210_212108",
+    "StartTime": "2026-12-10T21:21:08.8944096+07:00",
+    "EndTime": "2026-12-10T22:03:20.397232+07:00",
+    "DurationMs": 2531502.82,
+    "TotalCount": 202,
+    "PassCount": 61,
+    "FailCount": 100,
+    "SkippedCount": 41,
+    "ManualCount": 0,
+    "PassRate": 30.2,
+    "PdfPath": "C:\\Users\\Admin\\Desktop\\SOF3091_ASM1_2_NHOM4_SD22301\\TestReports\\Run_20261210_212108\\BaoCaoKiemThu_Run_20261210_212108.pdf",
+    "ResultsJsonPath": "C:\\Users\\Admin\\Desktop\\SOF3091_ASM1_2_NHOM4_SD22301\\TestReports\\Run_20261210_212108\\results.json",
+    "MachineName": "ADMIN"
   }
 ]
