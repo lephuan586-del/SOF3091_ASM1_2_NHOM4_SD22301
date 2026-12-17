@@ -1,6 +1,7 @@
 using CoffeeShop.Tests.Base;
 using CoffeeShop.Tests.Pages;
 using CoffeeShop.Tests.Scenario;
+using CoffeeShop.Tests.Utils;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
@@ -12,6 +13,11 @@ namespace CoffeeShop.Tests.ScenarioTests
     public class Phase2_MasterDataTests : BaseTest
     {
         private void LoginManager()
+        {
+            SessionLogin.AsManager(Driver, Wait, Settings, ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
+        }
+
+        private void LoginManagerUi()
         {
             var login = new LoginPage(Driver, Wait);
             login.Open(Settings.BaseUrl);
@@ -190,7 +196,7 @@ namespace CoffeeShop.Tests.ScenarioTests
 
             drinks.Open(Settings.BaseUrl);
             new SelectElement(Driver.FindElement(By.CssSelector("select[name='categoryId']"))).SelectByText(ScenarioData.CatCoffee);
-            Driver.FindElement(By.CssSelector("form button.btn-outline-primary")).Click();
+            ClickAndWaitForNavigation(By.CssSelector("form button.btn-outline-primary"));
             Assert.Multiple(() =>
             {
                 Assert.That(drinks.ContainsDrink(ScenarioData.DrinkMilkCoffee), Is.True);
@@ -289,7 +295,7 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(47), Property("TcId", "TC-UC11-P01"), Category("Phase2"), Category("UC11"), Category("Positive")]
         public void TC_UC11_P01_ThemNv02_VaKiemTraDanhSach()
         {
-            LoginManager();
+            LoginManagerUi();
             var users = new UsersPage(Driver, Wait);
             users.Open(Settings.BaseUrl);
             if (!users.ContainsUser(ScenarioData.Nv02Email))
@@ -309,36 +315,44 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(48), Property("TcId", "TC-UC11-P02"), Category("Phase2"), Category("UC11"), Category("Positive")]
         public void TC_UC11_P02_SuaTenVaSdtNv01()
         {
-            LoginManager();
-            var users = new UsersPage(Driver, Wait);
-            users.Open(Settings.BaseUrl);
-            var row = Driver.FindElements(By.CssSelector("table tbody tr"))
-                .First(r => r.Text.Contains(ScenarioData.Nv01Email));
-            row.FindElement(By.CssSelector("a[href*='/Users/Edit/']")).Click();
-            Wait.Until(d => d.FindElement(By.Id("FullName")).Displayed);
-            var nameEl = Driver.FindElement(By.Id("FullName"));
-            nameEl.Clear();
-            nameEl.SendKeys("Nguyễn Văn An Sửa");
-            Driver.FindElement(By.CssSelector("form button.btn-primary")).Click();
-            Wait.Until(d => d.Url.Contains("/Users", StringComparison.OrdinalIgnoreCase));
-            Assert.That(Driver.FindElement(By.TagName("body")).Text, Does.Contain("Nguyễn Văn An Sửa"));
+            try
+            {
+                LoginManagerUi();
+                var users = new UsersPage(Driver, Wait);
+                users.Open(Settings.BaseUrl);
+                var row = Driver.FindElements(By.CssSelector("table tbody tr"))
+                    .First(r => r.Text.Contains(ScenarioData.Nv01Email));
+                row.FindElement(By.CssSelector("a[href*='/Users/Edit/']")).Click();
+                Wait.Until(d => d.FindElement(By.Id("FullName")).Displayed);
+                var nameEl = Driver.FindElement(By.Id("FullName"));
+                nameEl.Clear();
+                nameEl.SendKeys("Nguyễn Văn An Sửa");
+                Driver.FindElement(By.CssSelector("form button.btn-primary")).Click();
+                Wait.Until(d => d.Url.Contains("/Users", StringComparison.OrdinalIgnoreCase));
+                Assert.That(Driver.FindElement(By.TagName("body")).Text, Does.Contain("Nguyễn Văn An Sửa"));
 
-            // Khôi phục tên chuẩn
-            row = Driver.FindElements(By.CssSelector("table tbody tr"))
-                .First(r => r.Text.Contains(ScenarioData.Nv01Email));
-            row.FindElement(By.CssSelector("a[href*='/Users/Edit/']")).Click();
-            Wait.Until(d => d.FindElement(By.Id("FullName")).Displayed);
-            nameEl = Driver.FindElement(By.Id("FullName"));
-            nameEl.Clear();
-            nameEl.SendKeys(ScenarioData.Nv01Name);
-            Driver.FindElement(By.CssSelector("form button.btn-primary")).Click();
+                // Khôi phục tên chuẩn
+                row = Driver.FindElements(By.CssSelector("table tbody tr"))
+                    .First(r => r.Text.Contains(ScenarioData.Nv01Email));
+                row.FindElement(By.CssSelector("a[href*='/Users/Edit/']")).Click();
+                Wait.Until(d => d.FindElement(By.Id("FullName")).Displayed);
+                nameEl = Driver.FindElement(By.Id("FullName"));
+                nameEl.Clear();
+                nameEl.SendKeys(ScenarioData.Nv01Name);
+                Driver.FindElement(By.CssSelector("form button.btn-primary")).Click();
+            }
+            finally
+            {
+                ScenarioBaseline.RestoreByEmail(ScenarioData.Nv01Email);
+                SessionLogin.Invalidate(ScenarioData.Nv01Email);
+            }
         }
 
         [Test, Order(49), Property("TcId", "TC-UC11-P03"), Category("Phase2"), Category("UC11"), Category("Positive")]
         public void TC_UC11_P03_KhoaTaiKhoanNv02()
         {
             ScenarioContext.RequireNotFailed("TC-UC11-P01", "Chưa tạo được nv02");
-            LoginManager();
+            LoginManagerUi();
             var users = new UsersPage(Driver, Wait);
             users.Open(Settings.BaseUrl);
             if (users.GetUserStatus(ScenarioData.Nv02Email) != "Bị khóa")
@@ -366,7 +380,7 @@ namespace CoffeeShop.Tests.ScenarioTests
         public void TC_UC11_P04_MoKhoaTaiKhoanNv02()
         {
             ScenarioContext.RequireNotFailed("TC-UC11-P03", "nv02 chưa bị khóa");
-            LoginManager();
+            LoginManagerUi();
             var users = new UsersPage(Driver, Wait);
             users.Open(Settings.BaseUrl);
             if (users.GetUserStatus(ScenarioData.Nv02Email) == "Bị khóa")
@@ -379,7 +393,7 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(52), Property("TcId", "TC-UC11-P05"), Category("Phase2"), Category("UC11"), Category("Positive")]
         public void TC_UC11_P05_TimKiemNhanVien()
         {
-            LoginManager();
+            LoginManagerUi();
             var users = new UsersPage(Driver, Wait);
             users.Open(Settings.BaseUrl);
             var kw = Driver.FindElements(By.CssSelector("input[name='keyword']")).FirstOrDefault();
@@ -387,7 +401,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             {
                 kw.Clear();
                 kw.SendKeys("nv01");
-                Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+                ClickAndWaitForNavigation(By.CssSelector("form[method='get'] button"));
             }
             Assert.That(users.ContainsUser(ScenarioData.Nv01Email), Is.True);
         }
@@ -395,7 +409,7 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(53), Property("TcId", "TC-UC11-N01"), Category("Phase2"), Category("UC11"), Category("Negative")]
         public void TC_UC11_N01_ThemNhanVienTrungEmail()
         {
-            LoginManager();
+            LoginManagerUi();
             var users = new UsersPage(Driver, Wait);
             users.Open(Settings.BaseUrl);
             users.ClickCreate();
@@ -407,7 +421,7 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(54), Property("TcId", "TC-UC11-N02"), Category("Phase2"), Category("UC11"), Category("Negative")]
         public void TC_UC11_N02_ThemNhanVienTrungSdt()
         {
-            LoginManager();
+            LoginManagerUi();
             var users = new UsersPage(Driver, Wait);
             users.Open(Settings.BaseUrl);
             users.ClickCreate();
@@ -419,7 +433,7 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(55), Property("TcId", "TC-UC11-N03"), Category("Phase2"), Category("UC11"), Category("Negative")]
         public void TC_UC11_N03_ThemNhanVienBoTrongTruong()
         {
-            LoginManager();
+            LoginManagerUi();
             var users = new UsersPage(Driver, Wait);
             users.Open(Settings.BaseUrl);
             users.ClickCreate();
@@ -431,7 +445,7 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(56), Property("TcId", "TC-UC11-N04"), Category("Phase2"), Category("UC11"), Category("Negative")]
         public void TC_UC11_N04_ThemNhanVienSaiDinhDang()
         {
-            LoginManager();
+            LoginManagerUi();
             var users = new UsersPage(Driver, Wait);
             users.Open(Settings.BaseUrl);
             users.ClickCreate();
@@ -636,7 +650,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             {
                 kw.Clear();
                 kw.SendKeys("KM10");
-                Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+                ClickAndWaitForNavigation(By.CssSelector("form[method='get'] button"));
             }
             Assert.That(promos.ContainsPromotion(ScenarioData.PromoKm10Code), Is.True);
         }
@@ -717,7 +731,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             {
                 kw.Clear();
                 kw.SendKeys("KHONGTONTAI999");
-                Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+                ClickAndWaitForNavigation(By.CssSelector("form[method='get'] button"));
             }
             Assert.That(Driver.FindElements(By.CssSelector("table tbody tr")).Count, Is.EqualTo(0));
         }

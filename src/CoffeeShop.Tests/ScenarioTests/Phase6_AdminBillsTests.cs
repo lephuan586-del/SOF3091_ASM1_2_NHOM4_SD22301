@@ -1,6 +1,7 @@
 using CoffeeShop.Tests.Base;
 using CoffeeShop.Tests.Pages;
 using CoffeeShop.Tests.Scenario;
+using CoffeeShop.Tests.Utils;
 using NUnit.Framework;
 using OpenQA.Selenium;
 
@@ -10,11 +11,11 @@ namespace CoffeeShop.Tests.ScenarioTests
     [Category("Phase6")]
     public class Phase6_AdminBillsTests : BaseTest
     {
+        [OneTimeSetUp]
+        public void FixtureSetup() => ScenarioBaseline.EnsureMemberHv1Usable();
         private AdminBillsPage OpenAdminBills()
         {
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            login.LoginAsManager(ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
+            SessionLogin.AsManager(Driver, Wait, Settings, ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
             var page = new AdminBillsPage(Driver, Wait);
             page.Open(Settings.BaseUrl);
             return page;

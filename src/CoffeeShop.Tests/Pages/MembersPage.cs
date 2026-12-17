@@ -1,3 +1,4 @@
+using CoffeeShop.Tests.Config;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 
@@ -54,9 +55,9 @@ namespace CoffeeShop.Tests.Pages
             Click(_lookupBtn);
         }
 
-        public bool IsMemberFound() => IsDisplayed(_lookupCard);
+        public bool IsMemberFound() => IsDisplayedQuick(_lookupCard);
         public string GetFoundMemberHeader() => GetText(_lookupCard).Trim();
-        public string GetLookupWarning() => IsDisplayed(_lookupWarning) ? GetText(_lookupWarning).Trim() : string.Empty;
+        public string GetLookupWarning() => IsDisplayedQuick(_lookupWarning) ? GetText(_lookupWarning).Trim() : string.Empty;
 
         public void FillRegisterForm(string fullName, string phone, string email, bool consent)
         {
@@ -65,6 +66,7 @@ namespace CoffeeShop.Tests.Pages
             Type(_emailInput, email);
             SetCheckbox(_consentCheck, consent);
             Click(_submitBtn);
+            WaitForSubmitResult();
         }
 
         public void GoToEditFromLookup()
@@ -79,6 +81,19 @@ namespace CoffeeShop.Tests.Pages
             Type(_phoneInput, phone);
             Type(_emailInput, email);
             Click(_submitBtn);
+            WaitForSubmitResult();
+        }
+
+        private void WaitForSubmitResult()
+        {
+            WaitAnyVisibleWithin(
+                ConfigReader.Settings.TimeoutSeconds * 1000,
+                _lookupCard,
+                _summaryError,
+                _fullNameError,
+                _phoneError,
+                _emailError,
+                _consentError);
         }
 
         public void GoToHistoryFromLookup()
@@ -89,15 +104,9 @@ namespace CoffeeShop.Tests.Pages
 
         public string GetAnyValidationError()
         {
-            foreach (var loc in new[] { _summaryError, _fullNameError, _phoneError, _emailError, _consentError })
-            {
-                if (IsDisplayed(loc))
-                {
-                    var txt = GetText(loc).Trim();
-                    if (!string.IsNullOrEmpty(txt)) return txt;
-                }
-            }
-            return string.Empty;
+            var error = WaitAnyVisibleWithin(ConfigReader.Settings.NegativeCheckTimeoutMs,
+                _summaryError, _fullNameError, _phoneError, _emailError, _consentError);
+            return error?.Text.Trim() ?? string.Empty;
         }
     }
 }

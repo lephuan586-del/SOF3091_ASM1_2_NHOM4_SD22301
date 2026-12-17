@@ -1,6 +1,7 @@
 using CoffeeShop.Tests.Base;
 using CoffeeShop.Tests.Pages;
 using CoffeeShop.Tests.Scenario;
+using CoffeeShop.Tests.Utils;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
@@ -13,16 +14,12 @@ namespace CoffeeShop.Tests.ScenarioTests
     {
         private void LoginStaff()
         {
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            login.LoginAsEmployee(ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
+            SessionLogin.AsEmployee(Driver, Wait, Settings, ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
         }
 
         private void LoginManager()
         {
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            login.LoginAsManager(ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
+            SessionLogin.AsManager(Driver, Wait, Settings, ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
         }
 
         // ==================== UC15: ĐĂNG KÝ HỘI VIÊN ====================
@@ -247,7 +244,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var members = new MembersPage(Driver, Wait);
             members.OpenIndex(Settings.BaseUrl);
             Driver.FindElement(By.CssSelector("input[name='keyword']")).SendKeys(ScenarioData.Hv1Phone);
-            Driver.FindElement(By.CssSelector("form button.btn-primary")).Click();
+            ClickAndWaitForNavigation(By.CssSelector("form button.btn-primary"));
             Assert.That(Driver.FindElement(By.TagName("table")).Text, Does.Contain(ScenarioData.Hv1Name));
         }
 
@@ -264,6 +261,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             modal.FindElement(By.CssSelector("input[name='Points']")).SendKeys("50");
             modal.FindElement(By.CssSelector("input[name='Reason']")).SendKeys("Tặng điểm test");
             modal.FindElement(By.CssSelector("button.btn-primary")).Click();
+            Wait.Until(d => d.FindElements(By.CssSelector(".modal.show")).Count == 0);
 
             ScenarioContext.Hv1ExpectedPoints = 50;
             Assert.That(DbHelper.GetMemberPoints(ScenarioData.Hv1Phone), Is.EqualTo(50));
@@ -316,8 +314,8 @@ namespace CoffeeShop.Tests.ScenarioTests
             var members = new MembersPage(Driver, Wait);
             members.OpenIndex(Settings.BaseUrl);
             var row = Driver.FindElements(By.CssSelector("table tbody tr")).First(r => r.Text.Contains(ScenarioData.Hv2Phone));
+            ((IJavaScriptExecutor)Driver).ExecuteScript("window.confirm = function () { return true; };");
             row.FindElement(By.CssSelector("form[action='/Members/Anonymize'] button")).Click();
-            try { Driver.SwitchTo().Alert().Accept(); } catch (NoAlertPresentException) { }
             Wait.Until(d => d.Url.Contains("/Members/Index", StringComparison.OrdinalIgnoreCase));
             Assert.That(Driver.FindElement(By.TagName("table")).Text, Does.Not.Contain(ScenarioData.Hv2Phone));
         }
@@ -348,7 +346,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var members = new MembersPage(Driver, Wait);
             members.OpenIndex(Settings.BaseUrl);
             Driver.FindElement(By.CssSelector("input[name='keyword']")).SendKeys("0999999998");
-            Driver.FindElement(By.CssSelector("form button.btn-primary")).Click();
+            ClickAndWaitForNavigation(By.CssSelector("form button.btn-primary"));
             Assert.That(Driver.FindElements(By.CssSelector("table tbody tr")).Count, Is.EqualTo(0));
         }
 
@@ -391,8 +389,8 @@ namespace CoffeeShop.Tests.ScenarioTests
             var members = new MembersPage(Driver, Wait);
             members.OpenIndex(Settings.BaseUrl);
             var row = Driver.FindElements(By.CssSelector("table tbody tr")).First(r => r.Text.Contains(ScenarioData.Hv1Phone));
+            ((IJavaScriptExecutor)Driver).ExecuteScript("window.confirm = function () { return false; };");
             row.FindElement(By.CssSelector("form[action='/Members/Anonymize'] button")).Click();
-            try { Driver.SwitchTo().Alert().Dismiss(); } catch (NoAlertPresentException) { }
             Assert.That(Driver.FindElement(By.TagName("table")).Text, Does.Contain(ScenarioData.Hv1Phone));
         }
     }

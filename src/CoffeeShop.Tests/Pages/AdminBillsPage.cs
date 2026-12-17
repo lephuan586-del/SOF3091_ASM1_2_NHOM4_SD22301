@@ -35,7 +35,9 @@ namespace CoffeeShop.Tests.Pages
             {
                 Type(By.Name("code"), code);
             }
+            var urlBefore = Driver.Url;
             Click(By.CssSelector("form button.btn-primary"));
+            WaitForGetSubmit(urlBefore, By.CssSelector("table"));
         }
 
         public int GetRowCount() => Driver.FindElements(By.CssSelector("table tbody tr")).Count;

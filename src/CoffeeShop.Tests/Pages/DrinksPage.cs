@@ -1,3 +1,4 @@
+using CoffeeShop.Tests.Config;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 
@@ -19,6 +20,11 @@ namespace CoffeeShop.Tests.Pages
         private readonly By _descInput = By.Id("Description");
         private readonly By _activeCheck = By.Id("Active");
         private readonly By _saveBtn = By.CssSelector("form button.btn-primary");
+
+        private static readonly By[] SubmitErrorLocators =
+        {
+            By.CssSelector("span[data-valmsg-for], .validation-summary-errors, div[data-valmsg-summary='true']")
+        };
 
         private readonly By _nameError = By.CssSelector("span[data-valmsg-for='Name']");
         private readonly By _priceError = By.CssSelector("span[data-valmsg-for='Price']");
@@ -55,13 +61,17 @@ namespace CoffeeShop.Tests.Pages
             Type(_descInput, description);
             SetCheckbox(_activeCheck, active);
             Click(_saveBtn);
+            WaitForSubmitOutcome(new[] { "/Drinks/Create", "/Drinks/Edit" }, SubmitErrorLocators);
+            if (Driver.Url.Contains("/Drinks/Index", StringComparison.OrdinalIgnoreCase))
+            {
+                WaitVisible(_headerTitle);
+            }
         }
 
         public string GetValidationError()
         {
-            var nameErr = IsDisplayed(_nameError) ? GetText(_nameError).Trim() : string.Empty;
-            if (!string.IsNullOrEmpty(nameErr)) return nameErr;
-            return IsDisplayed(_priceError) ? GetText(_priceError).Trim() : string.Empty;
+            var error = WaitAnyVisibleWithin(ConfigReader.Settings.NegativeCheckTimeoutMs, _nameError, _priceError);
+            return error?.Text.Trim() ?? string.Empty;
         }
 
         public bool ContainsDrink(string name)

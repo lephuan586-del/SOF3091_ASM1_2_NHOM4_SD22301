@@ -1,3 +1,4 @@
+using CoffeeShop.Tests.Config;
 using Microsoft.Extensions.Configuration;
 
 namespace CoffeeShop.Tests.Config
@@ -15,32 +16,19 @@ namespace CoffeeShop.Tests.Config
                 .AddEnvironmentVariables();
 
             var configuration = builder.Build();
-
             Settings = new TestSettings();
+            configuration.GetSection("TestSettings").Bind(Settings);
+            configuration.GetSection("Accounts").Bind(Settings);
 
-            var baseUrl = configuration["TestSettings:BaseUrl"] ?? configuration["TestSettings__BaseUrl"] ?? configuration["BaseUrl"];
+            // Cho phép cấu hình cũ ở root hoặc biến môi trường phẳng.
+            var baseUrl = configuration["BaseUrl"];
             if (!string.IsNullOrEmpty(baseUrl)) Settings.BaseUrl = baseUrl.TrimEnd('/');
-
-            var browser = configuration["TestSettings:Browser"] ?? configuration["TestSettings__Browser"] ?? configuration["Browser"];
+            var browser = configuration["Browser"];
             if (!string.IsNullOrEmpty(browser)) Settings.Browser = browser;
-
-            var timeout = configuration["TestSettings:TimeoutSeconds"] ?? configuration["TestSettings__TimeoutSeconds"] ?? configuration["TimeoutSeconds"];
+            var timeout = configuration["TimeoutSeconds"];
             if (int.TryParse(timeout, out var timeoutVal)) Settings.TimeoutSeconds = timeoutVal;
-
-            var headless = configuration["TestSettings:Headless"] ?? configuration["TestSettings__Headless"] ?? configuration["Headless"];
+            var headless = configuration["Headless"];
             if (bool.TryParse(headless, out var headlessVal)) Settings.Headless = headlessVal;
-
-            var mgrEmail = configuration["Accounts:ManagerEmail"] ?? configuration["Accounts__ManagerEmail"];
-            if (!string.IsNullOrEmpty(mgrEmail)) Settings.ManagerEmail = mgrEmail;
-
-            var mgrPass = configuration["Accounts:ManagerPassword"] ?? configuration["Accounts__ManagerPassword"];
-            if (!string.IsNullOrEmpty(mgrPass)) Settings.ManagerPassword = mgrPass;
-
-            var staffEmail = configuration["Accounts:StaffEmail"] ?? configuration["Accounts__StaffEmail"];
-            if (!string.IsNullOrEmpty(staffEmail)) Settings.StaffEmail = staffEmail;
-
-            var staffPass = configuration["Accounts:StaffPassword"] ?? configuration["Accounts__StaffPassword"];
-            if (!string.IsNullOrEmpty(staffPass)) Settings.StaffPassword = staffPass;
         }
     }
 }

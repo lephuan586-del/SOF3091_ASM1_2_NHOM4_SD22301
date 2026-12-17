@@ -1,6 +1,7 @@
 using CoffeeShop.Tests.Base;
 using CoffeeShop.Tests.Pages;
 using CoffeeShop.Tests.Scenario;
+using CoffeeShop.Tests.Utils;
 using NUnit.Framework;
 using OpenQA.Selenium;
 
@@ -22,6 +23,11 @@ namespace CoffeeShop.Tests.ScenarioTests
             var login = new LoginPage(Driver, Wait);
             login.Open(Settings.BaseUrl);
             login.LoginAsManager(ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
+        }
+
+        private void LoginAsManagerSession()
+        {
+            SessionLogin.AsManager(Driver, Wait, Settings, ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
         }
 
         // ==================== PHÂN QUYỀN ====================
@@ -77,7 +83,7 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(197), Property("TcId", "TC-UC10-N07"), Category("Phase8"), Category("UC10"), Category("Negative")]
         public void TC_UC10_N07_XoaDoUongDaCoTrongHoaDon()
         {
-            LoginAsManager();
+            LoginAsManagerSession();
             var drinks = new DrinksPage(Driver, Wait);
             drinks.Open(Settings.BaseUrl);
             drinks.DeleteDrink(ScenarioData.DrinkMilkCoffee);
@@ -89,7 +95,7 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(198), Property("TcId", "TC-UC11-N05"), Category("Phase8"), Category("UC11"), Category("Negative")]
         public void TC_UC11_N05_XoaNhanVienDaLapHoaDon()
         {
-            LoginAsManager();
+            LoginAsManagerSession();
             var users = new UsersPage(Driver, Wait);
             users.Open(Settings.BaseUrl);
             var row = Driver.FindElements(By.CssSelector("table tbody tr")).First(r => r.Text.Contains(ScenarioData.Nv01Email));
@@ -100,7 +106,7 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(199), Property("TcId", "TC-UC25-N07"), Category("Phase8"), Category("UC25"), Category("Negative")]
         public void TC_UC25_N07_XoaKhuyenMaiDaDungTrongHoaDon()
         {
-            LoginAsManager();
+            LoginAsManagerSession();
             var promos = new PromotionsPage(Driver, Wait);
             promos.Open(Settings.BaseUrl);
             promos.DeletePromotion(ScenarioData.PromoKm10Code);
@@ -112,7 +118,7 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(200), Property("TcId", "TC-UC26-N04"), Category("Phase8"), Category("UC26"), Category("Negative")]
         public void TC_UC26_N04_XoaCaDaCoPhanCong()
         {
-            LoginAsManager();
+            LoginAsManagerSession();
             var shifts = new ShiftsPage(Driver, Wait);
             shifts.Open(Settings.BaseUrl);
             shifts.DeleteShift(ScenarioData.ShiftMorning);

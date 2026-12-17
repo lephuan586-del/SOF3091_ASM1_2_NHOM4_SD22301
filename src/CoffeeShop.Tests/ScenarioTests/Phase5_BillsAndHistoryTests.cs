@@ -1,6 +1,7 @@
 using CoffeeShop.Tests.Base;
 using CoffeeShop.Tests.Pages;
 using CoffeeShop.Tests.Scenario;
+using CoffeeShop.Tests.Utils;
 using NUnit.Framework;
 using OpenQA.Selenium;
 
@@ -10,6 +11,8 @@ namespace CoffeeShop.Tests.ScenarioTests
     [Category("Phase5")]
     public class Phase5_BillsAndHistoryTests : BaseTest
     {
+        [OneTimeSetUp]
+        public void FixtureSetup() => ScenarioBaseline.EnsureMemberHv1Usable();
         private void EnsurePhase5Prepared()
         {
             if (!string.IsNullOrEmpty(ScenarioContext.BillB6) &&
@@ -20,9 +23,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             }
 
             // 1. Mở khóa nv02, tạo nv03 (nếu chưa có)
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            login.LoginAsManager(ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
+            var dash = SessionLogin.AsManager(Driver, Wait, Settings, ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
             var users = new UsersPage(Driver, Wait);
             users.Open(Settings.BaseUrl);
             if (users.ContainsUser(ScenarioData.Nv02Email) && users.GetUserStatus(ScenarioData.Nv02Email) == "Bị khóa")
@@ -35,12 +36,10 @@ namespace CoffeeShop.Tests.ScenarioTests
                 users.CreateUser(ScenarioData.Nv03Name, ScenarioData.Nv03Phone, ScenarioData.Nv03Email, ScenarioData.Nv03Pass, false, true);
             }
 
-            var dash = new AdminDashboardPage(Driver, Wait);
             dash.Logout();
 
             // 2. Đăng nhập nv02 lập B6 (1x Cà phê đen 25.000 PAID) và P2 (PENDING)
-            login.LoginAsEmployee(ScenarioData.Nv02Email, ScenarioData.Nv02Pass);
-            var pos = new PosPage(Driver, Wait);
+            var pos = SessionLogin.AsEmployee(Driver, Wait, Settings, ScenarioData.Nv02Email, ScenarioData.Nv02Pass);
             pos.AddDrinkByName(ScenarioData.DrinkBlackCoffee, 1);
             pos.WaitForTotalNonZero();
             pos.OpenPayModal();
@@ -57,7 +56,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             pos.Logout();
 
             // 3. Đăng nhập nv01 lập P1 (2x Cà phê sữa + 1x Trà đào, PENDING)
-            login.LoginAsEmployee(ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
+            pos = SessionLogin.AsEmployee(Driver, Wait, Settings, ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
             pos.AddDrinkByName(ScenarioData.DrinkMilkCoffee, 2);
             pos.AddDrinkByName(ScenarioData.DrinkPeachTea, 1);
             pos.WaitForTotalNonZero();
@@ -68,9 +67,7 @@ namespace CoffeeShop.Tests.ScenarioTests
 
         private void LoginAs(string email, string pass)
         {
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            login.LoginAsEmployee(email, pass);
+            SessionLogin.AsEmployee(Driver, Wait, Settings, email, pass);
         }
 
         // ==================== UC08: XEM DANH SÁCH HÓA ĐƠN CÁ NHÂN ====================
@@ -98,7 +95,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var today = DateTime.Today.ToString("yyyy-MM-dd");
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='from']\").value = arguments[0];", today);
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='to']\").value = arguments[0];", today);
-            Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            ClickAndWaitForNavigation(By.CssSelector("form[method='get'] button"));
             Assert.That(myBills.GetRowCount(), Is.GreaterThan(0));
         }
 
@@ -112,7 +109,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var codeEl = Driver.FindElement(By.CssSelector("input[name='code']"));
             codeEl.Clear();
             codeEl.SendKeys(ScenarioContext.BillB2!);
-            Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            ClickAndWaitForNavigation(By.CssSelector("form[method='get'] button"));
             Assert.That(Driver.FindElement(By.TagName("table")).Text, Does.Contain(ScenarioContext.BillB2!));
         }
 
@@ -145,7 +142,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var oldDate = DateTime.Today.AddYears(-1).ToString("yyyy-MM-dd");
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='from']\").value = arguments[0];", oldDate);
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='to']\").value = arguments[0];", oldDate);
-            Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            ClickAndWaitForNavigation(By.CssSelector("form[method='get'] button"));
             Assert.That(myBills.GetRowCount(), Is.EqualTo(0));
         }
 
@@ -348,7 +345,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var today = DateTime.Today.ToString("yyyy-MM-dd");
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='from']\").value = arguments[0];", today);
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='to']\").value = arguments[0];", today);
-            Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            ClickAndWaitForNavigation(By.CssSelector("form[method='get'] button"));
             Assert.That(Driver.FindElement(By.TagName("body")).Text, Does.Contain(ScenarioContext.BillB2!));
         }
 
@@ -385,7 +382,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             members.GoToHistoryFromLookup();
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='from']\").value = arguments[0];", DateTime.Today.AddDays(5).ToString("yyyy-MM-dd"));
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='to']\").value = arguments[0];", DateTime.Today.ToString("yyyy-MM-dd"));
-            Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            ClickAndWaitForNavigation(By.CssSelector("form[method='get'] button"));
             var body = Driver.FindElement(By.TagName("body")).Text;
             Assert.That(body, Does.Contain("lỗi").IgnoreCase.Or.Contain("không hợp lệ").IgnoreCase.Or.Contain("Không có").IgnoreCase);
         }

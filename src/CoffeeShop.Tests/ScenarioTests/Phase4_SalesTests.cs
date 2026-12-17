@@ -1,6 +1,7 @@
 using CoffeeShop.Tests.Base;
 using CoffeeShop.Tests.Pages;
 using CoffeeShop.Tests.Scenario;
+using CoffeeShop.Tests.Utils;
 using NUnit.Framework;
 using OpenQA.Selenium;
 
@@ -10,11 +11,11 @@ namespace CoffeeShop.Tests.ScenarioTests
     [Category("Phase4")]
     public class Phase4_SalesTests : BaseTest
     {
+        [OneTimeSetUp]
+        public void FixtureSetup() => ScenarioBaseline.EnsureMemberHv1Usable();
         private PosPage OpenPosAsNv01()
         {
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            return login.LoginAsEmployee(ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
+            return SessionLogin.AsEmployee(Driver, Wait, Settings, ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
         }
 
         // ==================== UC21: TÌM KIẾM NHANH ĐỒ UỐNG ====================
@@ -338,6 +339,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             int before = DbHelper.GetPaidBillCountToday();
             pos.AddDrinkByName(ScenarioData.DrinkBlackCoffee, 1);
             Driver.FindElement(By.Id("btnNew")).Click();
+            pos.AcceptAlertIfPresent();
             Assert.Multiple(() =>
             {
                 Assert.That(pos.GetCartLineCount(), Is.EqualTo(0));

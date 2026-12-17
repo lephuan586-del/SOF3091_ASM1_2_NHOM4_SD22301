@@ -1,3 +1,4 @@
+using CoffeeShop.Tests.Config;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 
@@ -33,6 +34,7 @@ namespace CoffeeShop.Tests.Pages
 
         public string GetErrorText()
         {
+            WaitAnyVisibleWithin(ConfigReader.Settings.NegativeCheckTimeoutMs, _summaryError);
             var errors = Driver.FindElements(_summaryError)
                 .Select(e => e.Text.Trim())
                 .Where(t => !string.IsNullOrEmpty(t));

@@ -79,7 +79,16 @@ namespace CoffeeShop.Tests.Scenario
 
         public static string? GetMemberCode(string phone)
         {
-            return ExecuteScalar("SELECT code FROM members WHERE phone = @phone", ("@phone", phone))?.ToString();
+            // Hội viên vừa tạo qua UI: poll ngắn phòng trường hợp đọc DB trước khi transaction hiển thị.
+            var deadline = DateTime.UtcNow.AddSeconds(3);
+            string? code;
+            do
+            {
+                code = ExecuteScalar("SELECT code FROM members WHERE phone = @phone", ("@phone", phone))?.ToString();
+                if (!string.IsNullOrEmpty(code)) return code;
+                Thread.Sleep(150);
+            } while (DateTime.UtcNow < deadline);
+            return code;
         }
 
         public static int GetPaidRevenueToday()

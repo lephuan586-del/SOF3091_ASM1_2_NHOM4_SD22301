@@ -1,6 +1,7 @@
 using CoffeeShop.Tests.Base;
 using CoffeeShop.Tests.Pages;
 using CoffeeShop.Tests.Scenario;
+using CoffeeShop.Tests.Utils;
 using NUnit.Framework;
 using OpenQA.Selenium;
 
@@ -137,24 +138,32 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(9), Property("TcId", "TC-UC02-P02"), Category("Phase1"), Category("UC02"), Category("Positive")]
         public void TC_UC02_P02_QuenMatKhau_DatLaiBangMaHopLe()
         {
-            var fp = new ForgotPasswordPage(Driver, Wait);
-            fp.Open(Settings.BaseUrl);
-            fp.SubmitEmail(ScenarioData.Nv01Email);
-            var (code, _) = DbHelper.GetResetInfo(ScenarioData.Nv01Email);
-            ScenarioContext.Require(!string.IsNullOrEmpty(code), "Không lấy được reset_code từ DB");
+            try
+            {
+                var fp = new ForgotPasswordPage(Driver, Wait);
+                fp.Open(Settings.BaseUrl);
+                fp.SubmitEmail(ScenarioData.Nv01Email);
+                var (code, _) = DbHelper.GetResetInfo(ScenarioData.Nv01Email);
+                ScenarioContext.Require(!string.IsNullOrEmpty(code), "Không lấy được reset_code từ DB");
 
-            fp.SubmitReset(code!, "Nhanvien@456", "Nhanvien@456");
-            Wait.Until(d => d.Url.Contains("/Login/Login", StringComparison.OrdinalIgnoreCase));
+                fp.SubmitReset(code!, "Nhanvien@456", "Nhanvien@456");
+                Wait.Until(d => d.Url.Contains("/Login/Login", StringComparison.OrdinalIgnoreCase));
 
-            // Đăng nhập bằng mật khẩu mới
-            var login = new LoginPage(Driver, Wait);
-            var pos = login.LoginAsEmployee(ScenarioData.Nv01Email, "Nhanvien@456");
-            Assert.That(pos.IsLoaded(), Is.True, "Phải đăng nhập được bằng mật khẩu mới");
+                // Đăng nhập bằng mật khẩu mới
+                var login = new LoginPage(Driver, Wait);
+                var pos = login.LoginAsEmployee(ScenarioData.Nv01Email, "Nhanvien@456");
+                Assert.That(pos.IsLoaded(), Is.True, "Phải đăng nhập được bằng mật khẩu mới");
 
-            // Khôi phục mật khẩu chuẩn Nhanvien@123 qua Profile để giữ dữ liệu chuẩn
-            var profile = new ProfilePage(Driver, Wait);
-            profile.OpenChangePassword(Settings.BaseUrl);
-            profile.SubmitChangePassword("Nhanvien@456", ScenarioData.Nv01Pass, ScenarioData.Nv01Pass);
+                // Khôi phục mật khẩu chuẩn Nhanvien@123 qua Profile để giữ dữ liệu chuẩn
+                var profile = new ProfilePage(Driver, Wait);
+                profile.OpenChangePassword(Settings.BaseUrl);
+                profile.SubmitChangePassword("Nhanvien@456", ScenarioData.Nv01Pass, ScenarioData.Nv01Pass);
+            }
+            finally
+            {
+                ScenarioBaseline.RestoreByEmail(ScenarioData.Nv01Email);
+                SessionLogin.Invalidate(ScenarioData.Nv01Email);
+            }
         }
 
         [Test, Order(10), Property("TcId", "TC-UC02-N01"), Category("Phase1"), Category("UC02"), Category("Negative")]
@@ -206,49 +215,65 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(14), Property("TcId", "TC-UC02-N05"), Category("Phase1"), Category("UC02"), Category("Negative")]
         public void TC_UC02_N05_QuenMatKhau_DungLaiMaCu()
         {
-            var fp = new ForgotPasswordPage(Driver, Wait);
-            fp.Open(Settings.BaseUrl);
-            fp.SubmitEmail(ScenarioData.Nv01Email);
-            var (code, _) = DbHelper.GetResetInfo(ScenarioData.Nv01Email);
-            ScenarioContext.Require(!string.IsNullOrEmpty(code), "Không có reset_code");
+            try
+            {
+                var fp = new ForgotPasswordPage(Driver, Wait);
+                fp.Open(Settings.BaseUrl);
+                fp.SubmitEmail(ScenarioData.Nv01Email);
+                var (code, _) = DbHelper.GetResetInfo(ScenarioData.Nv01Email);
+                ScenarioContext.Require(!string.IsNullOrEmpty(code), "Không có reset_code");
 
-            fp.SubmitReset(code!, "Nhanvien@456", "Nhanvien@456");
-            Wait.Until(d => d.Url.Contains("/Login/Login", StringComparison.OrdinalIgnoreCase));
+                fp.SubmitReset(code!, "Nhanvien@456", "Nhanvien@456");
+                Wait.Until(d => d.Url.Contains("/Login/Login", StringComparison.OrdinalIgnoreCase));
 
-            // Dùng lại mã cũ
-            Driver.Navigate().GoToUrl($"{Settings.BaseUrl}/ForgotPassword/Reset?email={Uri.EscapeDataString(ScenarioData.Nv01Email)}");
-            fp.SubmitReset(code!, ScenarioData.Nv01Pass, ScenarioData.Nv01Pass);
-            Assert.That(fp.GetErrorText(), Is.Not.Empty, "Không được chấp nhận mã đã dùng");
+                // Dùng lại mã cũ
+                Driver.Navigate().GoToUrl($"{Settings.BaseUrl}/ForgotPassword/Reset?email={Uri.EscapeDataString(ScenarioData.Nv01Email)}");
+                fp.SubmitReset(code!, ScenarioData.Nv01Pass, ScenarioData.Nv01Pass);
+                Assert.That(fp.GetErrorText(), Is.Not.Empty, "Không được chấp nhận mã đã dùng");
 
-            // Khôi phục mật khẩu chuẩn cho nv01
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            login.LoginAsEmployee(ScenarioData.Nv01Email, "Nhanvien@456");
-            var profile = new ProfilePage(Driver, Wait);
-            profile.OpenChangePassword(Settings.BaseUrl);
-            profile.SubmitChangePassword("Nhanvien@456", ScenarioData.Nv01Pass, ScenarioData.Nv01Pass);
+                // Khôi phục mật khẩu chuẩn cho nv01
+                var login = new LoginPage(Driver, Wait);
+                login.Open(Settings.BaseUrl);
+                login.LoginAsEmployee(ScenarioData.Nv01Email, "Nhanvien@456");
+                var profile = new ProfilePage(Driver, Wait);
+                profile.OpenChangePassword(Settings.BaseUrl);
+                profile.SubmitChangePassword("Nhanvien@456", ScenarioData.Nv01Pass, ScenarioData.Nv01Pass);
+            }
+            finally
+            {
+                ScenarioBaseline.RestoreByEmail(ScenarioData.Nv01Email);
+                SessionLogin.Invalidate(ScenarioData.Nv01Email);
+            }
         }
 
         // ==================== UC03: ĐỔI MẬT KHẨU ====================
         [Test, Order(15), Property("TcId", "TC-UC03-P01"), Category("Phase1"), Category("UC03"), Category("Positive")]
         public void TC_UC03_P01_DoiMatKhau_ThanhCong()
         {
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            var pos = login.LoginAsEmployee(ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
+            try
+            {
+                var login = new LoginPage(Driver, Wait);
+                login.Open(Settings.BaseUrl);
+                var pos = login.LoginAsEmployee(ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
 
-            var profile = new ProfilePage(Driver, Wait);
-            profile.OpenChangePassword(Settings.BaseUrl);
-            profile.SubmitChangePassword(ScenarioData.Nv01Pass, "Nhanvien@789", "Nhanvien@789");
+                var profile = new ProfilePage(Driver, Wait);
+                profile.OpenChangePassword(Settings.BaseUrl);
+                profile.SubmitChangePassword(ScenarioData.Nv01Pass, "Nhanvien@789", "Nhanvien@789");
 
-            // Đăng xuất rồi đăng nhập bằng mật khẩu mới
-            pos.Logout();
-            login.LoginAsEmployee(ScenarioData.Nv01Email, "Nhanvien@789");
-            Assert.That(Driver.Url, Does.Contain("/Bills/Create"));
+                // Đăng xuất rồi đăng nhập bằng mật khẩu mới
+                pos.Logout();
+                login.LoginAsEmployee(ScenarioData.Nv01Email, "Nhanvien@789");
+                Assert.That(Driver.Url, Does.Contain("/Bills/Create"));
 
-            // Đổi lại về Nhanvien@123
-            profile.OpenChangePassword(Settings.BaseUrl);
-            profile.SubmitChangePassword("Nhanvien@789", ScenarioData.Nv01Pass, ScenarioData.Nv01Pass);
+                // Đổi lại về Nhanvien@123
+                profile.OpenChangePassword(Settings.BaseUrl);
+                profile.SubmitChangePassword("Nhanvien@789", ScenarioData.Nv01Pass, ScenarioData.Nv01Pass);
+            }
+            finally
+            {
+                ScenarioBaseline.RestoreByEmail(ScenarioData.Nv01Email);
+                SessionLogin.Invalidate(ScenarioData.Nv01Email);
+            }
         }
 
         [Test, Order(16), Property("TcId", "TC-UC03-N01"), Category("Phase1"), Category("UC03"), Category("Negative")]
@@ -328,26 +353,34 @@ namespace CoffeeShop.Tests.ScenarioTests
         [Test, Order(22), Property("TcId", "TC-UC04-P01"), Category("Phase1"), Category("UC04"), Category("Positive")]
         public void TC_UC04_P01_SuaThongTinCaNhan_ThanhCong()
         {
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            var pos = login.LoginAsEmployee(ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
-
-            var profile = new ProfilePage(Driver, Wait);
-            profile.OpenEditProfile(Settings.BaseUrl);
-            profile.FillAndSaveProfile("Nguyễn Văn Nam", "0911111112", "nv01.moi@domixi.vn");
-
-            profile.OpenEditProfile(Settings.BaseUrl);
-            Assert.Multiple(() =>
+            try
             {
-                Assert.That(profile.GetFullNameValue(), Is.EqualTo("Nguyễn Văn Nam"));
-                Assert.That(profile.GetPhoneValue(), Is.EqualTo("0911111112"));
-                Assert.That(profile.GetEmailValue(), Is.EqualTo("nv01.moi@domixi.vn"));
-            });
+                var login = new LoginPage(Driver, Wait);
+                login.Open(Settings.BaseUrl);
+                var pos = login.LoginAsEmployee(ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
 
-            // Khôi phục lại dữ liệu chuẩn
-            profile.FillAndSaveProfile(ScenarioData.Nv01Name, ScenarioData.Nv01Phone, ScenarioData.Nv01Email);
-            pos.Logout();
-            login.LoginAsEmployee(ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
+                var profile = new ProfilePage(Driver, Wait);
+                profile.OpenEditProfile(Settings.BaseUrl);
+                profile.FillAndSaveProfile("Nguyễn Văn Nam", "0911111112", "nv01.moi@domixi.vn");
+
+                profile.OpenEditProfile(Settings.BaseUrl);
+                Assert.Multiple(() =>
+                {
+                    Assert.That(profile.GetFullNameValue(), Is.EqualTo("Nguyễn Văn Nam"));
+                    Assert.That(profile.GetPhoneValue(), Is.EqualTo("0911111112"));
+                    Assert.That(profile.GetEmailValue(), Is.EqualTo("nv01.moi@domixi.vn"));
+                });
+
+                // Khôi phục lại dữ liệu chuẩn
+                profile.FillAndSaveProfile(ScenarioData.Nv01Name, ScenarioData.Nv01Phone, ScenarioData.Nv01Email);
+                pos.Logout();
+                login.LoginAsEmployee(ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
+            }
+            finally
+            {
+                ScenarioBaseline.RestoreByEmail(ScenarioData.Nv01Email);
+                SessionLogin.Invalidate(ScenarioData.Nv01Email);
+            }
         }
 
         [Test, Order(23), Property("TcId", "TC-UC04-P02"), Category("Phase1"), Category("UC04"), Category("Positive")]

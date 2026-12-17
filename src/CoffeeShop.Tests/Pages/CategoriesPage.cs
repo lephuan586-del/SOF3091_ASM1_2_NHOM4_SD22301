@@ -50,7 +50,7 @@ namespace CoffeeShop.Tests.Pages
             Click(_saveBtn);
         }
 
-        public string GetNameValidationError() => IsDisplayed(_nameError) ? GetText(_nameError).Trim() : string.Empty;
+        public string GetNameValidationError() => IsDisplayedQuick(_nameError) ? GetText(_nameError).Trim() : string.Empty;
 
         public bool ContainsCategory(string name)
         {

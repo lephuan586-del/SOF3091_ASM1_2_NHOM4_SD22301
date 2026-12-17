@@ -1,7 +1,6 @@
 using NUnit.Framework;
 using NUnit.Framework.Interfaces;
 using OpenQA.Selenium;
-using OpenQA.Selenium.Chrome;
 using OpenQA.Selenium.Support.UI;
 using CoffeeShop.Tests.Config;
 using CoffeeShop.Tests.Reporting;
@@ -16,34 +15,20 @@ namespace CoffeeShop.Tests.Base
         protected WebDriverWait Wait { get; private set; } = null!;
         protected TestSettings Settings { get; private set; } = null!;
         private DateTime _testStartTime;
+        private bool _ownsDriver;
 
         [SetUp]
         public virtual void SetUp()
         {
             _testStartTime = DateTime.Now;
-            TestContext.Progress.WriteLine($"[{_testStartTime:HH:mm:ss}] START {TestContext.CurrentContext.Test.Name}");
-
             Settings = ConfigReader.Settings;
+            var tcId = TestContext.CurrentContext.Test.Properties.Get("TcId")?.ToString();
+            var phase = tcId == null ? "-" : ScenarioCatalog.Get(tcId).Phase.ToString();
+            TestContext.Progress.WriteLine($"[{_testStartTime:HH:mm:ss}] START phase={phase} {TestContext.CurrentContext.Test.Name}");
 
-            var options = new ChromeOptions();
-            if (Settings.Headless)
-            {
-                options.AddArgument("--headless=new");
-                options.AddArgument("--no-sandbox");
-                options.AddArgument("--disable-dev-shm-usage");
-                options.AddArgument("--disable-gpu");
-            }
-            options.AddArgument("--incognito");
-            options.AddArgument("--disable-notifications");
-            options.AddArgument("--disable-features=PasswordLeakDetection");
-            options.AddArgument("--window-size=1920,1080");
-            options.AddUserProfilePreference("credentials_enable_service", false);
-            options.AddUserProfilePreference("profile.password_manager_enabled", false);
-            options.AddUserProfilePreference("profile.password_manager_leak_detection", false);
-
-            Driver = new ChromeDriver(options);
-            Wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(Settings.TimeoutSeconds));
-            Wait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException));
+            Driver = BrowserSession.GetDriver(Settings);
+            _ownsDriver = !Settings.ReuseBrowser;
+            Wait = CreateWait();
         }
 
         [TearDown]
@@ -64,9 +49,12 @@ namespace CoffeeShop.Tests.Base
                     _ => "FAIL"
                 };
 
-                TestContext.Progress.WriteLine($"[{endTime:HH:mm:ss}] {statusLabel} {TestContext.CurrentContext.Test.Name}");
+                var durationMs = Math.Round((endTime - _testStartTime).TotalMilliseconds, 2);
+                var tcIdForLog = TestContext.CurrentContext.Test.Properties.Get("TcId")?.ToString();
+                var phaseForLog = tcIdForLog == null ? "-" : ScenarioCatalog.Get(tcIdForLog).Phase.ToString();
+                TestContext.Progress.WriteLine($"[{endTime:HH:mm:ss}] {statusLabel} phase={phaseForLog} durationMs={durationMs} {TestContext.CurrentContext.Test.Name}");
 
-                if (outcome == TestStatus.Failed && Driver != null)
+                if (outcome == TestStatus.Failed && EnsureDriverAlive())
                 {
                     screenshotPath = ScreenshotHelper.CaptureScreenshot(Driver, TestContext.CurrentContext.Test.Name);
                     if (!string.IsNullOrEmpty(screenshotPath) && File.Exists(screenshotPath))
@@ -111,7 +99,7 @@ namespace CoffeeShop.Tests.Base
                         Status = finalStatus,
                         StartTime = _testStartTime,
                         EndTime = endTime,
-                        DurationMs = Math.Round((endTime - _testStartTime).TotalMilliseconds, 2),
+                        DurationMs = durationMs,
                         ScreenshotPath = screenshotPath
                     });
                 }
@@ -124,12 +112,77 @@ namespace CoffeeShop.Tests.Base
             {
                 try
                 {
-                    Driver?.Quit();
-                    Driver?.Dispose();
+                    if (_ownsDriver)
+                    {
+                        Driver?.Quit();
+                        Driver?.Dispose();
+                    }
+                    else
+                    {
+                        BrowserSession.CleanupAfterTest(Settings);
+                        if (Settings.SlowTestRecycleBrowserMs > 0 &&
+                            (DateTime.Now - _testStartTime).TotalMilliseconds > Settings.SlowTestRecycleBrowserMs)
+                        {
+                            TestContext.Progress.WriteLine($"Test cham bat thuong ({(DateTime.Now - _testStartTime).TotalSeconds:N0}s), khoi dong lai trinh duyet cho test tiep theo");
+                            BrowserSession.Invalidate();
+                        }
+                    }
                 }
                 catch
                 {
                     // Ignore driver cleanup errors
+                }
+            }
+        }
+
+        /// <summary>
+        /// Click nút submit GET form rồi chờ URL đổi sang trang kết quả,
+        /// tránh đọc DOM cũ trong lúc trình duyệt đang điều hướng.
+        /// </summary>
+        protected void ClickAndWaitForNavigation(By buttonLocator)
+        {
+            var urlBefore = Driver.Url;
+            Driver.FindElement(buttonLocator).Click();
+            try
+            {
+                Wait.Until(d => d.Url != urlBefore);
+            }
+            catch (WebDriverTimeoutException)
+            {
+                // URL không đổi (submit trùng tham số) - trang vẫn reload, đọc tiếp.
+            }
+        }
+
+        private WebDriverWait CreateWait()
+        {
+            var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(Settings.TimeoutSeconds))
+            {
+                PollingInterval = TimeSpan.FromMilliseconds(Settings.PollingIntervalMs)
+            };
+            wait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException), typeof(UnknownErrorException));
+            return wait;
+        }
+
+        private bool EnsureDriverAlive()
+        {
+            try
+            {
+                _ = Driver.Title;
+                return true;
+            }
+            catch (Exception ex) when (ex is WebDriverException || ex is InvalidOperationException)
+            {
+                if (!Settings.ReuseBrowser) return false;
+                try
+                {
+                    Driver = BrowserSession.GetDriver(Settings);
+                    Wait = CreateWait();
+                    return true;
+                }
+                catch (Exception recreateEx)
+                {
+                    TestContext.Progress.WriteLine($"Khong the khoi phuc driver: {recreateEx.Message}");
+                    return false;
                 }
             }
         }
