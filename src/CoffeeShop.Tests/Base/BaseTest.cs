@@ -135,13 +135,31 @@ namespace CoffeeShop.Tests.Base
             }
         }
 
+        /// <summary>
+        /// Click nút submit GET form rồi chờ URL đổi sang trang kết quả,
+        /// tránh đọc DOM cũ trong lúc trình duyệt đang điều hướng.
+        /// </summary>
+        protected void ClickAndWaitForNavigation(By buttonLocator)
+        {
+            var urlBefore = Driver.Url;
+            Driver.FindElement(buttonLocator).Click();
+            try
+            {
+                Wait.Until(d => d.Url != urlBefore);
+            }
+            catch (WebDriverTimeoutException)
+            {
+                // URL không đổi (submit trùng tham số) - trang vẫn reload, đọc tiếp.
+            }
+        }
+
         private WebDriverWait CreateWait()
         {
             var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(Settings.TimeoutSeconds))
             {
                 PollingInterval = TimeSpan.FromMilliseconds(Settings.PollingIntervalMs)
             };
-            wait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException));
+            wait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException), typeof(UnknownErrorException));
             return wait;
         }
 

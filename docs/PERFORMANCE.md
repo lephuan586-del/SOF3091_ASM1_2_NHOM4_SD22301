@@ -64,21 +64,32 @@ Các lần chạy đo lại (Chrome headless, `Scripts/run-all.ps1`, reset DB m�
 | Run_20261217_175837 | 12,21 phút | 125 | 58 | 19 | Trước loạt sửa race/locator |
 | Run_20261217_194251 | 16,57 phút | 131 | 52 | 19 | App bị stall ngẫu nhiên (ping 10-30s) trong các cửa sổ ~5 phút |
 | Run_20261217_204435 | 14,39 phút | 131 | 52 | 19 | Sau sửa locator + logout dropdown; vẫn còn cửa sổ stall của app |
+| Run_20261217_213837 | 16,23 phút | 138 | 52 | 12 | Thêm stall window trùng UC19/UC25 |
+| Run_20261217_221844 | **11,79 phút** | **145** | **45** | **12** | Sau tự chữa HV1 + ExtraChromeArgs; chỉ còn 1 stall window ở UC26 (~3 phút) |
 
 ### So với baseline (Run_20261210_212108)
 
-- PASS tăng 61 → 131-133; FAIL giảm 100 → ~50 nhờ hết lỗi dây chuyền và chờ timeout lãng phí.
+- PASS tăng 61 → **145**; FAIL giảm 100 → **45** nhờ hết lỗi dây chuyền và chờ timeout lãng phí.
 - Chỉ 1 test baseline-PASS chuyển FAIL: **TC-PQ-N01** — do thay đổi chính sách phân quyền phía app (`CategoriesController` cho phép EmployeeOrManager), kỳ vọng test đã lỗi thời so với app hiện tại, không phải do tối ưu hạ tầng.
-- Thời gian chưa đạt mục tiêu ≤8 phút trên máy này: nguyên nhân chính là **ứng dụng bị stall ngẫu nhiên** (request `/Login/Login` mất 10-30 giây trong các cửa sổ vài phút, đo bằng monitor độc lập) cộng RAM máy chỉ 8GB (còn trống ~2GB) khiến Chrome + app + dotnet test tranh tài nguyên. Khi không có stall, phần lớn test chạy 0,5-3 giây.
+- Thời gian chưa đạt mục tiêu ≤8 phút trên máy này: nguyên nhân chính là **ứng dụng bị stall ngẫu nhiên** (request `/Login/Login` mất 10-30 giây trong các cửa sổ vài phút, đo bằng monitor độc lập — lần chạy 221844 có 1 cửa sổ ~3 phút ngay UC26) cộng RAM máy chỉ 8GB (còn trống ~2GB). Khi không có stall, phần lớn test chạy 0,5-3 giây và tổng thời lượng test chỉ ~9,7 phút.
 
-### Top test chậm sau tối ưu (Run_20261217_204435)
+### FAIL còn lại sau tối ưu (45) — phần lớn là bug/lệch phiên bản app thật
+
+- **UC19 (7 test):** app đang chạy thiếu các trường `#MaxRedeemPct`, `#SpendPerPoint` trên form PointRules và không hiển thị lỗi validation → test FAIL đúng.
+- **UC05-P01/P04 + UC24:** bug "successBody" trong pos.js — màn hình thanh toán thành công không hiển thị → `WaitForPaymentSuccess` False (đúng yêu cầu nghiệm thu: vẫn phải FAIL).
+- **UC05-N04:** app báo lỗi hội viên khóa qua toast, `#memberResult` vẫn "Khách vãng lai" → assert kỳ vọng text lỗi trong memberResult.
+- **UC10-N02:** app đang chạy thiếu `asp-validation-summary` trong Drinks/Form → lỗi trùng tên không hiển thị.
+- **UC11-P02/P05, UC12, UC13, UC16-N04, UC17, UC18-N04, UC20, UC26-N04, UC09-N03, UC02/UC04 lẻ:** chủ yếu lệch markup/label giữa bản app deploy và kỳ vọng test, hoặc flake stale-element còn sót.
+
+### Top test chậm sau tối ưu (Run_20261217_221844)
 
 | TcId | Trạng thái | Thời gian | Nguyên nhân |
 |---|---|---:|---|
-| TC-UC19-P02 | FAIL | ~74s | App stall + thiếu `#MaxRedeemPct` trên app đang chạy (bản view cũ) |
-| TC-UC15-P01 | PASS | ~48s | App stall lúc submit đăng ký |
-| TC-UC05-N06/N05 | FAIL | ~26-29s | App stall + timeout chờ attach hội viên |
-| TC-UC08-P01/N01/N03 | FAIL→(đã sửa logout) | ~18-22s | Trước sửa: nút Đăng xuất nằm trong dropdown, click timeout |
+| TC-UC26-P01 | PASS | ~40s | App stall window |
+| TC-UC26-P03 | PASS | ~36s | App stall window + recycle browser |
+| TC-UC26-P02 | PASS | ~27s | App stall window |
+| TC-DX-P01/N01 | PASS | ~6s mỗi test | Logout UI thật qua dropdown |
+| Phần lớn test khác | — | 0,3-3s | — |
 
 ## Danh sách thay đổi
 

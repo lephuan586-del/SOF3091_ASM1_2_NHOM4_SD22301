@@ -401,7 +401,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             {
                 kw.Clear();
                 kw.SendKeys("nv01");
-                Driver.FindElement(By.CssSelector("form[method='get'] button")).Click();
+                ClickAndWaitForNavigation(By.CssSelector("form[method='get'] button"));
             }
             Assert.That(users.ContainsUser(ScenarioData.Nv01Email), Is.True);
         }
@@ -650,7 +650,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             {
                 kw.Clear();
                 kw.SendKeys("KM10");
-                Driver.FindElement(By.CssSelector("form[method='get'] button")).Click();
+                ClickAndWaitForNavigation(By.CssSelector("form[method='get'] button"));
             }
             Assert.That(promos.ContainsPromotion(ScenarioData.PromoKm10Code), Is.True);
         }
@@ -731,7 +731,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             {
                 kw.Clear();
                 kw.SendKeys("KHONGTONTAI999");
-                Driver.FindElement(By.CssSelector("form[method='get'] button")).Click();
+                ClickAndWaitForNavigation(By.CssSelector("form[method='get'] button"));
             }
             Assert.That(Driver.FindElements(By.CssSelector("table tbody tr")).Count, Is.EqualTo(0));
         }

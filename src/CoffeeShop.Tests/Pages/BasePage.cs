@@ -91,7 +91,7 @@ namespace CoffeeShop.Tests.Pages
             {
                 PollingInterval = TimeSpan.FromMilliseconds(ConfigReader.Settings.PollingIntervalMs)
             };
-            wait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException));
+            wait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException), typeof(UnknownErrorException));
             return wait;
         }
 
