@@ -12,6 +12,17 @@ namespace CoffeeShop.Tests.Reporting
     {
         private static bool _fontsRegistered;
 
+        private static string SanitizeForPdf(string? text)
+        {
+            if (string.IsNullOrEmpty(text)) return text ?? string.Empty;
+            var sb = new System.Text.StringBuilder(text.Length);
+            foreach (var ch in text)
+            {
+                sb.Append(ch < 0x2500 ? ch : '?');
+            }
+            return sb.ToString();
+        }
+
         private static void EnsureFontsRegistered()
         {
             if (_fontsRegistered) return;
@@ -214,10 +225,10 @@ namespace CoffeeShop.Tests.Reporting
                             foreach (var r in run.Results)
                             {
                                 BodyCell(t, r.ExecutionOrder.ToString());
-                                BodyCell(t, r.TcId);
-                                BodyCell(t, r.UseCase);
-                                BodyCell(t, r.Flow);
-                                BodyCell(t, r.Description);
+                                BodyCell(t, SanitizeForPdf(r.TcId));
+                                BodyCell(t, SanitizeForPdf(r.UseCase));
+                                BodyCell(t, SanitizeForPdf(r.Flow));
+                                BodyCell(t, SanitizeForPdf(r.Description));
                                 StatusCell(t, r.Status);
                                 BodyCell(t, $"{r.DurationMs:0} ms");
                             }
@@ -257,13 +268,13 @@ namespace CoffeeShop.Tests.Reporting
                                 col.Item().Border(1).BorderColor("#FCA5A5").Background("#FEF2F2").Padding(8).Column(box =>
                                 {
                                     box.Spacing(3);
-                                    box.Item().Text($"[{f.ExecutionOrder}] {f.TcId} ({f.UseCase} - {f.Flow})").Bold().FontColor("#991B1B");
-                                    box.Item().Text($"Mô tả: {f.Description}");
-                                    box.Item().Text($"Expected: {f.ExpectedResult}");
-                                    box.Item().Text($"Actual / Lỗi: {f.ActualResult}");
+                                    box.Item().Text($"[{f.ExecutionOrder}] {SanitizeForPdf(f.TcId)} ({SanitizeForPdf(f.UseCase)} - {SanitizeForPdf(f.Flow)})").Bold().FontColor("#991B1B");
+                                    box.Item().Text($"Mô tả: {SanitizeForPdf(f.Description)}");
+                                    box.Item().Text($"Expected: {SanitizeForPdf(f.ExpectedResult)}");
+                                    box.Item().Text($"Actual / Lỗi: {SanitizeForPdf(f.ActualResult)}");
                                     if (!string.IsNullOrWhiteSpace(f.ScreenshotPath) && File.Exists(f.ScreenshotPath))
                                     {
-                                        box.Item().Text($"Ảnh chụp: {Path.GetFileName(f.ScreenshotPath)}").FontSize(8.5f).Italic();
+                                        box.Item().Text($"Ảnh chụp: {SanitizeForPdf(Path.GetFileName(f.ScreenshotPath))}").FontSize(8.5f).Italic();
                                         box.Item().MaxHeight(180).Image(f.ScreenshotPath).FitArea();
                                     }
                                 });
