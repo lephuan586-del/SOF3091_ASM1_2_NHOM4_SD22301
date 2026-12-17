@@ -61,11 +61,7 @@ namespace CoffeeShop.Tests.Pages
         public void UnassignFirst()
         {
             Click(By.CssSelector("form[action='/Schedules/Unassign'] button.btn-danger"));
-            try
-            {
-                Driver.SwitchTo().Alert().Accept();
-            }
-            catch (NoAlertPresentException) { }
+            AcceptAlertIfPresent();
         }
     }
 }

@@ -314,7 +314,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             members.OpenIndex(Settings.BaseUrl);
             var row = Driver.FindElements(By.CssSelector("table tbody tr")).First(r => r.Text.Contains(ScenarioData.Hv2Phone));
             row.FindElement(By.CssSelector("form[action='/Members/Anonymize'] button")).Click();
-            try { Driver.SwitchTo().Alert().Accept(); } catch (NoAlertPresentException) { }
+            members.AcceptAlertIfPresent();
             Wait.Until(d => d.Url.Contains("/Members/Index", StringComparison.OrdinalIgnoreCase));
             Assert.That(Driver.FindElement(By.TagName("table")).Text, Does.Not.Contain(ScenarioData.Hv2Phone));
         }
@@ -389,7 +389,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             members.OpenIndex(Settings.BaseUrl);
             var row = Driver.FindElements(By.CssSelector("table tbody tr")).First(r => r.Text.Contains(ScenarioData.Hv1Phone));
             row.FindElement(By.CssSelector("form[action='/Members/Anonymize'] button")).Click();
-            try { Driver.SwitchTo().Alert().Dismiss(); } catch (NoAlertPresentException) { }
+            members.DismissAlertIfPresent();
             Assert.That(Driver.FindElement(By.TagName("table")).Text, Does.Contain(ScenarioData.Hv1Phone));
         }
     }

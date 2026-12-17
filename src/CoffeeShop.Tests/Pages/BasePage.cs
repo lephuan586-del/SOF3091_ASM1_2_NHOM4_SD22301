@@ -296,6 +296,24 @@ namespace CoffeeShop.Tests.Pages
             }
         }
 
+        public void DismissAlertIfPresent()
+        {
+            try
+            {
+                var alertWait = CreateWait(TimeSpan.FromMilliseconds(ConfigReader.Settings.NegativeCheckTimeoutMs));
+                var alert = alertWait.Until(d =>
+                {
+                    try { return d.SwitchTo().Alert(); }
+                    catch (NoAlertPresentException) { return null; }
+                });
+                alert?.Dismiss();
+            }
+            catch (WebDriverTimeoutException)
+            {
+                // Không có alert
+            }
+        }
+
         public string CurrentUrl => Driver.Url;
         public string PageSource => Driver.PageSource;
     }
