@@ -37,7 +37,9 @@ namespace CoffeeShop.Tests.Pages
         {
             ((IJavaScriptExecutor)Driver).ExecuteScript("arguments[0].value = arguments[1];", WaitVisible(_fromInput), fromYyyyMmDd);
             ((IJavaScriptExecutor)Driver).ExecuteScript("arguments[0].value = arguments[1];", WaitVisible(_toInput), toYyyyMmDd);
+            var urlBefore = Driver.Url;
             Click(_submitFilterBtn);
+            WaitForGetSubmit(urlBefore, _fromInput);
         }
 
         public int GetKpiCount() => Driver.FindElements(_kpiValues).Count;

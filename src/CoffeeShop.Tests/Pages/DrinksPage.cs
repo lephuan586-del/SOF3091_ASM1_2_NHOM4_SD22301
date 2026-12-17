@@ -21,6 +21,11 @@ namespace CoffeeShop.Tests.Pages
         private readonly By _activeCheck = By.Id("Active");
         private readonly By _saveBtn = By.CssSelector("form button.btn-primary");
 
+        private static readonly By[] SubmitErrorLocators =
+        {
+            By.CssSelector("span[data-valmsg-for], .validation-summary-errors, div[data-valmsg-summary='true']")
+        };
+
         private readonly By _nameError = By.CssSelector("span[data-valmsg-for='Name']");
         private readonly By _priceError = By.CssSelector("span[data-valmsg-for='Price']");
 
@@ -56,6 +61,11 @@ namespace CoffeeShop.Tests.Pages
             Type(_descInput, description);
             SetCheckbox(_activeCheck, active);
             Click(_saveBtn);
+            WaitForSubmitOutcome(new[] { "/Drinks/Create", "/Drinks/Edit" }, SubmitErrorLocators);
+            if (Driver.Url.Contains("/Drinks/Index", StringComparison.OrdinalIgnoreCase))
+            {
+                WaitVisible(_headerTitle);
+            }
         }
 
         public string GetValidationError()

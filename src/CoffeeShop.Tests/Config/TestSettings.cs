@@ -21,6 +21,8 @@ namespace CoffeeShop.Tests.Config
         public bool SessionCacheEnabled { get; set; } = true;
         public string SessionCookieName { get; set; } = ".AspNetCore.Cookies";
         public bool AutoRestoreUserOnLoginFailure { get; set; } = true;
+        /// <summary>Nếu một test chạy lâu hơn ngưỡng này (ms), ChromeDriver sẽ được khởi tạo lại cho test kế tiếp. 0 = tắt.</summary>
+        public int SlowTestRecycleBrowserMs { get; set; } = 30000;
 
         public string ManagerEmail { get; set; } = "quanly@domixi.vn";
         public string ManagerPassword { get; set; } = "Quanly@123";

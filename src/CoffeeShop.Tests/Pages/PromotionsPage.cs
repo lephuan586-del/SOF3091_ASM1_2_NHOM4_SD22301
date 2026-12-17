@@ -16,6 +16,11 @@ namespace CoffeeShop.Tests.Pages
         private readonly By _discountValueInput = By.Id("DiscountValue");
         private readonly By _minOrderInput = By.Id("MinOrder");
         private readonly By _activeCheck = By.Id("Active");
+        private static readonly By[] SubmitErrorLocators =
+        {
+            By.CssSelector("span[data-valmsg-for], .validation-summary-errors, div[data-valmsg-summary='true']")
+        };
+
         private readonly By _saveBtn = By.CssSelector("form button.btn-primary");
 
         public PromotionsPage(IWebDriver driver, WebDriverWait wait) : base(driver, wait)
@@ -41,7 +46,11 @@ namespace CoffeeShop.Tests.Pages
             Type(_minOrderInput, minOrder);
             SetCheckbox(_activeCheck, active);
             Click(_saveBtn);
-            WaitUrlContains("/Promotions");
+            WaitForSubmitOutcome(new[] { "/Promotions/Create", "/Promotions/Edit" }, SubmitErrorLocators);
+            if (Driver.Url.Contains("/Promotions/Index", StringComparison.OrdinalIgnoreCase))
+            {
+                WaitVisible(_headerTitle);
+            }
         }
 
         public bool ContainsPromotion(string code)

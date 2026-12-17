@@ -222,6 +222,62 @@ namespace CoffeeShop.Tests.Pages
             }
         }
 
+        /// <summary>
+        /// Chờ kết quả submit form: thành công khi URL rời khỏi các trang "stayUrlParts"
+        /// (redirect sang trang danh sách), thất bại khi một trong các locator lỗi có text.
+        /// </summary>
+        protected void WaitForSubmitOutcome(string[] stayUrlParts, params By[] errorLocators)
+        {
+            try
+            {
+                Wait.Until(d =>
+                {
+                    var url = d.Url ?? string.Empty;
+                    if (stayUrlParts.All(p => url.IndexOf(p, StringComparison.OrdinalIgnoreCase) < 0))
+                        return true;
+                    foreach (var loc in errorLocators)
+                    {
+                        try
+                        {
+                            if (d.FindElements(loc).Any(el =>
+                            {
+                                try { return el.Displayed && !string.IsNullOrWhiteSpace(el.Text); }
+                                catch (StaleElementReferenceException) { return false; }
+                            }))
+                                return true;
+                        }
+                        catch (StaleElementReferenceException)
+                        {
+                            return false;
+                        }
+                    }
+                    return false;
+                });
+            }
+            catch (WebDriverTimeoutException)
+            {
+                // Không redirect cũng không có lỗi hiển thị (submit bị chặn phía client
+                // hoặc app render lại form không báo lỗi) - trả quyền quyết định cho Assert của test.
+            }
+        }
+
+        /// <summary>
+        /// Chờ URL thay đổi sau khi submit GET form, rồi chờ phần tử đích xuất hiện lại
+        /// để đảm bảo DOM mới đã render xong.
+        /// </summary>
+        protected void WaitForGetSubmit(string urlBefore, By readyLocator)
+        {
+            try
+            {
+                Wait.Until(d => d.Url != urlBefore);
+            }
+            catch (WebDriverTimeoutException)
+            {
+                // URL không đổi (submit trùng) - vẫn chờ phần tử bên dưới
+            }
+            WaitVisible(readyLocator);
+        }
+
         public void AcceptAlertIfPresent()
         {
             try

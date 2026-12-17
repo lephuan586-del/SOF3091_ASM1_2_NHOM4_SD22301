@@ -120,6 +120,12 @@ namespace CoffeeShop.Tests.Base
                     else
                     {
                         BrowserSession.CleanupAfterTest(Settings);
+                        if (Settings.SlowTestRecycleBrowserMs > 0 &&
+                            (DateTime.Now - _testStartTime).TotalMilliseconds > Settings.SlowTestRecycleBrowserMs)
+                        {
+                            TestContext.Progress.WriteLine($"Test cham bat thuong ({(DateTime.Now - _testStartTime).TotalSeconds:N0}s), khoi dong lai trinh duyet cho test tiep theo");
+                            BrowserSession.Invalidate();
+                        }
                     }
                 }
                 catch
