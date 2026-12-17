@@ -196,7 +196,7 @@ namespace CoffeeShop.Tests.ScenarioTests
 
             drinks.Open(Settings.BaseUrl);
             new SelectElement(Driver.FindElement(By.CssSelector("select[name='categoryId']"))).SelectByText(ScenarioData.CatCoffee);
-            Driver.FindElement(By.CssSelector("form button.btn-outline-primary")).Click();
+            ClickAndWaitForNavigation(By.CssSelector("form button.btn-outline-primary"));
             Assert.Multiple(() =>
             {
                 Assert.That(drinks.ContainsDrink(ScenarioData.DrinkMilkCoffee), Is.True);

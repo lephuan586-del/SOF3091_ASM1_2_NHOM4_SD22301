@@ -66,6 +66,8 @@ Các lần chạy đo lại (Chrome headless, `Scripts/run-all.ps1`, reset DB m�
 | Run_20261217_204435 | 14,39 phút | 131 | 52 | 19 | Sau sửa locator + logout dropdown; vẫn còn cửa sổ stall của app |
 | Run_20261217_213837 | 16,23 phút | 138 | 52 | 12 | Thêm stall window trùng UC19/UC25 |
 | Run_20261217_221844 | **11,79 phút** | **145** | **45** | **12** | Sau tự chữa HV1 + ExtraChromeArgs; chỉ còn 1 stall window ở UC26 (~3 phút) |
+| Run_20261217_223249 | 14,02 phút | 140 | 49 | 13 | Cùng code 221844; thêm stall window UC10/UC26 + flake UC25-N06/UC26-P04 |
+| Run_20261217_225411 | 14,05 phút | 145 | 45 | 12 | Sau fix GET-form navigation + UnknownErrorException; trạng thái giống hệt 221844 |
 
 ### So với baseline (Run_20261210_212108)
 

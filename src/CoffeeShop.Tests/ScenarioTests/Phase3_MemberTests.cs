@@ -244,7 +244,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var members = new MembersPage(Driver, Wait);
             members.OpenIndex(Settings.BaseUrl);
             Driver.FindElement(By.CssSelector("input[name='keyword']")).SendKeys(ScenarioData.Hv1Phone);
-            Driver.FindElement(By.CssSelector("form button.btn-primary")).Click();
+            ClickAndWaitForNavigation(By.CssSelector("form button.btn-primary"));
             Assert.That(Driver.FindElement(By.TagName("table")).Text, Does.Contain(ScenarioData.Hv1Name));
         }
 
@@ -345,7 +345,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var members = new MembersPage(Driver, Wait);
             members.OpenIndex(Settings.BaseUrl);
             Driver.FindElement(By.CssSelector("input[name='keyword']")).SendKeys("0999999998");
-            Driver.FindElement(By.CssSelector("form button.btn-primary")).Click();
+            ClickAndWaitForNavigation(By.CssSelector("form button.btn-primary"));
             Assert.That(Driver.FindElements(By.CssSelector("table tbody tr")).Count, Is.EqualTo(0));
         }
 
