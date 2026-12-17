@@ -1,3 +1,4 @@
+using CoffeeShop.Tests.Config;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 
@@ -33,6 +34,89 @@ namespace CoffeeShop.Tests.Pages
             })!;
         }
 
+        public IWebElement? WaitAnyVisible(params By[] locators)
+        {
+            try
+            {
+                return Wait.Until(d => FindFirstVisible(d, locators));
+            }
+            catch (WebDriverTimeoutException)
+            {
+                return null;
+            }
+        }
+
+        public IWebElement? WaitAnyVisibleWithin(int timeoutMs, params By[] locators)
+        {
+            var effectiveTimeout = timeoutMs > 0 ? timeoutMs : ConfigReader.Settings.NegativeCheckTimeoutMs;
+            var wait = CreateWait(TimeSpan.FromMilliseconds(effectiveTimeout));
+            try
+            {
+                return wait.Until(d => FindFirstVisible(d, locators));
+            }
+            catch (WebDriverTimeoutException)
+            {
+                return null;
+            }
+        }
+
+        public bool IsDisplayedQuick(By locator, int timeoutMs = -1)
+        {
+            var effectiveTimeout = timeoutMs > 0 ? timeoutMs : ConfigReader.Settings.NegativeCheckTimeoutMs;
+            var wait = CreateWait(TimeSpan.FromMilliseconds(effectiveTimeout));
+            try
+            {
+                return wait.Until(d =>
+                {
+                    try
+                    {
+                        var element = d.FindElement(locator);
+                        return element.Displayed;
+                    }
+                    catch (StaleElementReferenceException)
+                    {
+                        return false;
+                    }
+                });
+            }
+            catch (WebDriverTimeoutException)
+            {
+                return false;
+            }
+        }
+
+        private WebDriverWait CreateWait(TimeSpan timeout)
+        {
+            var wait = new WebDriverWait(Driver, timeout)
+            {
+                PollingInterval = TimeSpan.FromMilliseconds(ConfigReader.Settings.PollingIntervalMs)
+            };
+            wait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException));
+            return wait;
+        }
+
+        private static IWebElement? FindFirstVisible(ISearchContext context, IEnumerable<By> locators)
+        {
+            foreach (var locator in locators)
+            {
+                try
+                {
+                    var element = context.FindElement(locator);
+                    if (element.Displayed) return element;
+                }
+                catch (NoSuchElementException)
+                {
+                    // Thử locator tiếp theo
+                }
+                catch (StaleElementReferenceException)
+                {
+                    // DOM vừa thay đổi, thử lại ở lần poll sau
+                    return null;
+                }
+            }
+            return null;
+        }
+
         public void Click(By locator)
         {
             var element = Wait.Until(d =>
@@ -48,7 +132,26 @@ namespace CoffeeShop.Tests.Pages
                 }
             })!;
             ((IJavaScriptExecutor)Driver).ExecuteScript("arguments[0].scrollIntoView({block: 'center'});", element);
-            element.Click();
+            try
+            {
+                element.Click();
+            }
+            catch (ElementClickInterceptedException)
+            {
+                ((IJavaScriptExecutor)Driver).ExecuteScript("arguments[0].click();", element);
+            }
+        }
+
+        protected void ClickElement(IWebElement element)
+        {
+            try
+            {
+                element.Click();
+            }
+            catch (ElementClickInterceptedException)
+            {
+                ((IJavaScriptExecutor)Driver).ExecuteScript("arguments[0].click();", element);
+            }
         }
 
         public void Type(By locator, string text)
@@ -123,7 +226,8 @@ namespace CoffeeShop.Tests.Pages
         {
             try
             {
-                var alert = Wait.Until(d =>
+                var alertWait = CreateWait(TimeSpan.FromMilliseconds(ConfigReader.Settings.NegativeCheckTimeoutMs));
+                var alert = alertWait.Until(d =>
                 {
                     try { return d.SwitchTo().Alert(); }
                     catch (NoAlertPresentException) { return null; }

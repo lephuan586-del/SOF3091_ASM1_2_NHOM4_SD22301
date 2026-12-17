@@ -72,7 +72,7 @@ namespace CoffeeShop.Tests.Pages
 
         public void ClearSearch()
         {
-            if (IsDisplayed(_clearSearchBtn))
+            if (IsDisplayedQuick(_clearSearchBtn))
             {
                 Click(_clearSearchBtn);
             }
@@ -110,13 +110,13 @@ namespace CoffeeShop.Tests.Pages
             })!;
             var target = pills.FirstOrDefault(p => p.Text.Contains(categoryName, StringComparison.OrdinalIgnoreCase))
                          ?? throw new NoSuchElementException($"Khong tim thay danh muc: {categoryName}");
-            target.Click();
+            ClickElement(target);
         }
 
         public void AddFirstDrinkDefault()
         {
             var firstCard = WaitVisible(_drinkCards);
-            firstCard.Click();
+            ClickElement(firstCard);
             Wait.Until(d => d.FindElements(_cartLines).Count > 0);
         }
 
@@ -124,7 +124,7 @@ namespace CoffeeShop.Tests.Pages
         {
             WaitVisible(_drinkCards);
             var optBtn = WaitVisible(By.CssSelector("#drinkGrid .pos-drink .opt-btn"));
-            optBtn.Click();
+            ClickElement(optBtn);
             Wait.Until(d => d.FindElement(_optModal).GetAttribute("class")?.Contains("show") == true);
         }
 
@@ -152,7 +152,7 @@ namespace CoffeeShop.Tests.Pages
 
         public string GetTotalText() => GetText(_total).Trim();
 
-        public string GetDiscountText() => IsDisplayed(_discount) ? GetText(_discount).Trim() : string.Empty;
+        public string GetDiscountText() => IsDisplayedQuick(_discount) ? GetText(_discount).Trim() : string.Empty;
 
         public void WaitForTotalNonZero()
         {
@@ -217,7 +217,7 @@ namespace CoffeeShop.Tests.Pages
             }
         }
 
-        public string GetPayErrorText() => IsDisplayed(_payError) ? GetText(_payError).Trim() : string.Empty;
+        public string GetPayErrorText() => IsDisplayedQuick(_payError) ? GetText(_payError).Trim() : string.Empty;
 
         public void AddDrinkByName(string drinkName, int qty = 1)
         {
@@ -230,7 +230,7 @@ namespace CoffeeShop.Tests.Pages
                         c.FindElement(By.CssSelector(".d-name")).Text.Trim()
                             .Equals(drinkName, StringComparison.OrdinalIgnoreCase));
                 });
-                card!.Click();
+                ClickElement(card!);
             }
             Wait.Until(d => d.FindElements(_cartLines).Count > 0);
         }
@@ -244,14 +244,14 @@ namespace CoffeeShop.Tests.Pages
                     c.FindElement(By.CssSelector(".d-name")).Text.Trim()
                         .Equals(drinkName, StringComparison.OrdinalIgnoreCase));
             });
-            card!.FindElement(By.CssSelector(".opt-btn")).Click();
+            ClickElement(card!.FindElement(By.CssSelector(".opt-btn")));
             Wait.Until(d => d.FindElement(_optModal).GetAttribute("class")?.Contains("show") == true);
         }
 
         public void UsePoints(int points)
         {
             var sw = WaitVisible(By.Id("usePoints"));
-            if (!sw.Selected) sw.Click();
+            if (!sw.Selected) ClickElement(sw);
             var inp = WaitVisible(By.Id("pointsUsed"));
             inp.Clear();
             inp.SendKeys(points.ToString());

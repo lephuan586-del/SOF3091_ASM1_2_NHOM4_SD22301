@@ -1,3 +1,4 @@
+using CoffeeShop.Tests.Config;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 
@@ -14,6 +15,12 @@ namespace CoffeeShop.Tests.Pages
         private readonly By _errorSummary = By.Id("errBox");
         private readonly By _emailError = By.CssSelector("span[data-valmsg-for='Email']");
         private readonly By _passwordError = By.CssSelector("span[data-valmsg-for='Password']");
+        private static readonly By[] ErrorLocators =
+        {
+            By.Id("errBox"),
+            By.CssSelector("span[data-valmsg-for='Email']"),
+            By.CssSelector("span[data-valmsg-for='Password']")
+        };
 
         public LoginPage(IWebDriver driver, WebDriverWait wait) : base(driver, wait)
         {
@@ -35,44 +42,112 @@ namespace CoffeeShop.Tests.Pages
         public AdminDashboardPage LoginAsManager(string email, string password)
         {
             SubmitLogin(email, password);
-            WaitUrlContains("/Home/AdminDashboard");
+            WaitForSuccessfulLogin("/Home/AdminDashboard", email, "Manager");
             return new AdminDashboardPage(Driver, Wait);
         }
 
         public PosPage LoginAsEmployee(string email, string password)
         {
             SubmitLogin(email, password);
-            WaitUrlContains("/Bills/Create");
+            WaitForSuccessfulLogin("/Bills/Create", email, "Employee");
             return new PosPage(Driver, Wait);
         }
 
-        public string GetSummaryError()
+        private void WaitForSuccessfulLogin(string expectedUrlPart, string email, string role)
         {
-            return IsDisplayed(_errorSummary) ? GetText(_errorSummary).Trim() : string.Empty;
+            try
+            {
+                Wait.Until(d =>
+                    d.Url.Contains(expectedUrlPart, StringComparison.OrdinalIgnoreCase) ||
+                    FindFirstVisible(d, ErrorLocators) != null);
+            }
+            catch (WebDriverTimeoutException)
+            {
+                // Xuống dưới để tạo lỗi rõ ràng
+            }
+
+            if (Driver.Url.Contains(expectedUrlPart, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            var detail = GetAnyErrorMessage();
+            var suffix = string.IsNullOrEmpty(detail) ? string.Empty : $": {detail}";
+            throw new InvalidOperationException($"Đăng nhập thất bại với tài khoản {email} ({role}){suffix}. URL hiện tại: {Driver.Url}");
         }
 
-        public string GetEmailValidationError()
-        {
-            return IsDisplayed(_emailError) ? GetText(_emailError).Trim() : string.Empty;
-        }
+        public string GetSummaryError() => GetFirstVisibleErrorText(_errorSummary);
 
-        public string GetPasswordValidationError()
-        {
-            return IsDisplayed(_passwordError) ? GetText(_passwordError).Trim() : string.Empty;
-        }
+        public string GetEmailValidationError() => GetFirstVisibleErrorText(_emailError);
+
+        public string GetPasswordValidationError() => GetFirstVisibleErrorText(_passwordError);
 
         public string GetAnyErrorMessage()
         {
-            var summary = GetSummaryError();
-            if (!string.IsNullOrEmpty(summary)) return summary;
-
-            var emailErr = GetEmailValidationError();
-            if (!string.IsNullOrEmpty(emailErr)) return emailErr;
-
-            var pwdErr = GetPasswordValidationError();
-            return pwdErr;
+            var element = WaitAnyVisibleWithin(ConfigReader.Settings.NegativeCheckTimeoutMs, ErrorLocators);
+            if (element == null) return string.Empty;
+            return FindMatchingVisibleError(element)?.Text.Trim() ?? string.Empty;
         }
 
-        public bool IsLoaded() => IsDisplayed(_loginButton) && IsDisplayed(_emailInput);
+        private string GetFirstVisibleErrorText(params By[] locators)
+        {
+            var element = WaitAnyVisibleWithin(ConfigReader.Settings.NegativeCheckTimeoutMs, locators);
+            return element?.Text.Trim() ?? string.Empty;
+        }
+
+        private IWebElement? FindMatchingVisibleError(IWebElement preferred)
+        {
+            foreach (var locator in ErrorLocators)
+            {
+                try
+                {
+                    var element = Driver.FindElement(locator);
+                    if (element.Displayed && string.Equals(element.GetAttribute("outerHTML"), preferred.GetAttribute("outerHTML"), StringComparison.Ordinal))
+                    {
+                        return element;
+                    }
+                }
+                catch (NoSuchElementException)
+                {
+                    // thử locator tiếp theo
+                }
+                catch (StaleElementReferenceException)
+                {
+                    return null;
+                }
+            }
+
+            try
+            {
+                return preferred.Displayed ? preferred : null;
+            }
+            catch (StaleElementReferenceException)
+            {
+                return null;
+            }
+        }
+
+        private static IWebElement? FindFirstVisible(ISearchContext context, IEnumerable<By> locators)
+        {
+            foreach (var locator in locators)
+            {
+                try
+                {
+                    var element = context.FindElement(locator);
+                    if (element.Displayed) return element;
+                }
+                catch (NoSuchElementException)
+                {
+                    // thử locator tiếp theo
+                }
+                catch (StaleElementReferenceException)
+                {
+                    return null;
+                }
+            }
+            return null;
+        }
+
+        public bool IsLoaded() => IsDisplayedQuick(_loginButton) && IsDisplayedQuick(_emailInput);
     }
 }

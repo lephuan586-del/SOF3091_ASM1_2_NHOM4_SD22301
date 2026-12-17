@@ -1,3 +1,4 @@
+using CoffeeShop.Tests.Config;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 
@@ -59,9 +60,8 @@ namespace CoffeeShop.Tests.Pages
 
         public string GetValidationError()
         {
-            var nameErr = IsDisplayed(_nameError) ? GetText(_nameError).Trim() : string.Empty;
-            if (!string.IsNullOrEmpty(nameErr)) return nameErr;
-            return IsDisplayed(_priceError) ? GetText(_priceError).Trim() : string.Empty;
+            var error = WaitAnyVisibleWithin(ConfigReader.Settings.NegativeCheckTimeoutMs, _nameError, _priceError);
+            return error?.Text.Trim() ?? string.Empty;
         }
 
         public bool ContainsDrink(string name)

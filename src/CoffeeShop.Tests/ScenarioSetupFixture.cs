@@ -1,4 +1,6 @@
 using CoffeeShop.Tests.Reporting;
+using CoffeeShop.Tests.Scenario;
+using CoffeeShop.Tests.Utils;
 using NUnit.Framework;
 
 /// <summary>
@@ -10,12 +12,20 @@ public class ScenarioSetupFixture
     [OneTimeSetUp]
     public void GlobalSetUp()
     {
+        ScenarioBaseline.Initialize();
         ReportCollector.StartRun();
     }
 
     [OneTimeTearDown]
     public void GlobalTearDown()
     {
-        ReportCollector.CompleteRunAndExport();
+        try
+        {
+            ReportCollector.CompleteRunAndExport();
+        }
+        finally
+        {
+            BrowserSession.Shutdown();
+        }
     }
 }

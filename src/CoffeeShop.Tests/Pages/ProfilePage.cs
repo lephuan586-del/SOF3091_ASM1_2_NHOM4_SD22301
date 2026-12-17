@@ -1,3 +1,4 @@
+using CoffeeShop.Tests.Config;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 
@@ -52,6 +53,10 @@ namespace CoffeeShop.Tests.Pages
 
         public string GetErrorText()
         {
+            WaitAnyVisibleWithin(ConfigReader.Settings.NegativeCheckTimeoutMs,
+                By.CssSelector(".validation-summary-errors"),
+                By.CssSelector(".text-danger"),
+                By.CssSelector(".field-validation-error"));
             var errors = Driver.FindElements(By.CssSelector(".validation-summary-errors, .text-danger, .field-validation-error"))
                 .Select(e => e.Text.Trim())
                 .Where(t => !string.IsNullOrEmpty(t));
