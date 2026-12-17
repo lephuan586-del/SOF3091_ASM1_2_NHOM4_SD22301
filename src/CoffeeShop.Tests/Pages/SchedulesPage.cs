@@ -23,6 +23,9 @@ namespace CoffeeShop.Tests.Pages
             if (userOpt != null) userSelect.SelectByText(userOpt.Text);
 
             Click(By.CssSelector("form[action='/Schedules/Assign'] button.btn-primary"));
+            // Chờ trang kết quả render lại (POST -> redirect -> GET tạo document mới)
+            // trước khi test đọc bảng, tránh stale element và đếm nhầm.
+            WaitVisible(By.CssSelector("form[action='/Schedules/Assign'] input[name='WorkDate']"));
         }
 
         public void Filter(string? dateYyyyMmDd = null, string? userNameContains = null)
@@ -39,10 +42,21 @@ namespace CoffeeShop.Tests.Pages
                 if (opt != null) userSelect.SelectByText(opt.Text);
             }
             Click(By.CssSelector("form[method='get'] button.btn-outline-primary"));
+            WaitVisible(By.CssSelector("form[method='get'] input[name='date']"));
         }
 
         public int GetRowCount() => Driver.FindElements(By.CssSelector("table tbody tr")).Count;
-        public string GetTableText() => Driver.FindElements(By.CssSelector("table")).FirstOrDefault()?.Text ?? "";
+        public string GetTableText()
+        {
+            try
+            {
+                return Driver.FindElements(By.CssSelector("table")).FirstOrDefault()?.Text ?? "";
+            }
+            catch (StaleElementReferenceException)
+            {
+                return Driver.FindElements(By.CssSelector("table")).FirstOrDefault()?.Text ?? "";
+            }
+        }
 
         public void UnassignFirst()
         {

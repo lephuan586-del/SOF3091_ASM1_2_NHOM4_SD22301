@@ -62,7 +62,8 @@ namespace CoffeeShop.Tests.Utils
                 }
 
                 driver.Manage().Cookies.DeleteAllCookies();
-                driver.Navigate().GoToUrl("about:blank");
+                // Không điều hướng về about:blank: test tiếp theo luôn Navigate trước khi tương tác,
+                // và SessionLogin cần browser đang ở domain app để AddCookie bỏ qua 1 page load.
             }
             catch (Exception ex) when (ex is WebDriverException || ex is InvalidOperationException)
             {

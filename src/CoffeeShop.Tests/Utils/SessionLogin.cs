@@ -83,7 +83,12 @@ namespace CoffeeShop.Tests.Utils
             try
             {
                 driver.Manage().Cookies.DeleteAllCookies();
-                driver.Navigate().GoToUrl($"{settings.BaseUrl.TrimEnd('/')}/Login/Login");
+                // BrowserSession đã dọn xong thường đỗ sẵn trên domain app; chỉ cần
+                // điều hướng tới /Login/Login khi đang ở origin khác (AddCookie yêu cầu domain khớp).
+                if (!driver.Url.StartsWith(settings.BaseUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+                {
+                    driver.Navigate().GoToUrl($"{settings.BaseUrl.TrimEnd('/')}/Login/Login");
+                }
                 foreach (var cookie in cached.Cookies)
                 {
                     driver.Manage().Cookies.AddCookie(cookie);

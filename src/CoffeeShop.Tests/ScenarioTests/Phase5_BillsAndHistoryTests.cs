@@ -93,7 +93,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var today = DateTime.Today.ToString("yyyy-MM-dd");
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='from']\").value = arguments[0];", today);
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='to']\").value = arguments[0];", today);
-            Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            Driver.FindElement(By.CssSelector("form[method='get'] button")).Click();
             Assert.That(myBills.GetRowCount(), Is.GreaterThan(0));
         }
 
@@ -107,7 +107,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var codeEl = Driver.FindElement(By.CssSelector("input[name='code']"));
             codeEl.Clear();
             codeEl.SendKeys(ScenarioContext.BillB2!);
-            Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            Driver.FindElement(By.CssSelector("form[method='get'] button")).Click();
             Assert.That(Driver.FindElement(By.TagName("table")).Text, Does.Contain(ScenarioContext.BillB2!));
         }
 
@@ -140,7 +140,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var oldDate = DateTime.Today.AddYears(-1).ToString("yyyy-MM-dd");
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='from']\").value = arguments[0];", oldDate);
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='to']\").value = arguments[0];", oldDate);
-            Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            Driver.FindElement(By.CssSelector("form[method='get'] button")).Click();
             Assert.That(myBills.GetRowCount(), Is.EqualTo(0));
         }
 
@@ -343,7 +343,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             var today = DateTime.Today.ToString("yyyy-MM-dd");
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='from']\").value = arguments[0];", today);
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='to']\").value = arguments[0];", today);
-            Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            Driver.FindElement(By.CssSelector("form[method='get'] button")).Click();
             Assert.That(Driver.FindElement(By.TagName("body")).Text, Does.Contain(ScenarioContext.BillB2!));
         }
 
@@ -380,7 +380,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             members.GoToHistoryFromLookup();
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='from']\").value = arguments[0];", DateTime.Today.AddDays(5).ToString("yyyy-MM-dd"));
             ((IJavaScriptExecutor)Driver).ExecuteScript("document.querySelector(\"input[name='to']\").value = arguments[0];", DateTime.Today.ToString("yyyy-MM-dd"));
-            Driver.FindElement(By.CssSelector("form button[type='submit']")).Click();
+            Driver.FindElement(By.CssSelector("form[method='get'] button")).Click();
             var body = Driver.FindElement(By.TagName("body")).Text;
             Assert.That(body, Does.Contain("lỗi").IgnoreCase.Or.Contain("không hợp lệ").IgnoreCase.Or.Contain("Không có").IgnoreCase);
         }

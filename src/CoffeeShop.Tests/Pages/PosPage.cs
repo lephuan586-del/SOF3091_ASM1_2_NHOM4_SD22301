@@ -283,7 +283,13 @@ namespace CoffeeShop.Tests.Pages
 
         public LoginPage Logout()
         {
-            Click(By.CssSelector("a[href*='/Login/Logout'], form[action*='/Login/Logout'] button"));
+            // Layout nhân viên giấu nút đăng xuất trong dropdown tài khoản: mở dropdown trước.
+            var toggle = Driver.FindElements(By.CssSelector("button.stf-icon-btn.dropdown-toggle")).FirstOrDefault(e => e.Displayed);
+            if (toggle != null)
+            {
+                try { toggle.Click(); } catch (WebDriverException) { }
+            }
+            Click(By.CssSelector("form[action*='/Login/Logout'] button"));
             WaitUrlContains("/Login/Login");
             return new LoginPage(Driver, Wait);
         }
