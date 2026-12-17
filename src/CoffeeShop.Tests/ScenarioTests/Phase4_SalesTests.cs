@@ -339,6 +339,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             int before = DbHelper.GetPaidBillCountToday();
             pos.AddDrinkByName(ScenarioData.DrinkBlackCoffee, 1);
             Driver.FindElement(By.Id("btnNew")).Click();
+            pos.AcceptAlertIfPresent();
             Assert.Multiple(() =>
             {
                 Assert.That(pos.GetCartLineCount(), Is.EqualTo(0));
