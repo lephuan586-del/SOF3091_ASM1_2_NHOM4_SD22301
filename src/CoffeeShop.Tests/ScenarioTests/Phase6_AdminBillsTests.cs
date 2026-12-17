@@ -11,6 +11,8 @@ namespace CoffeeShop.Tests.ScenarioTests
     [Category("Phase6")]
     public class Phase6_AdminBillsTests : BaseTest
     {
+        [OneTimeSetUp]
+        public void FixtureSetup() => ScenarioBaseline.EnsureMemberHv1Usable();
         private AdminBillsPage OpenAdminBills()
         {
             SessionLogin.AsManager(Driver, Wait, Settings, ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);

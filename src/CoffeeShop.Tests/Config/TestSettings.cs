@@ -16,6 +16,8 @@ namespace CoffeeShop.Tests.Config
         public bool DisableDefaultApps { get; set; } = true;
         public bool DisableImages { get; set; } = true;
         public string PageLoadStrategy { get; set; } = "Eager";
+        /// <summary>Các tham số Chrome bổ sung, phân tách bằng dấu cách. Đặt rỗng để tắt.</summary>
+        public string ExtraChromeArgs { get; set; } = "--mute-audio --disable-sync --disable-breakpad --disable-component-update --disable-renderer-backgrounding --disable-background-timer-throttling";
         public string ConnectionString { get; set; } = "Server=(localdb)\\MSSQLLocalDB;Database=QuanLyQuanCafeDB_Test;Trusted_Connection=True;TrustServerCertificate=True;";
 
         public bool SessionCacheEnabled { get; set; } = true;

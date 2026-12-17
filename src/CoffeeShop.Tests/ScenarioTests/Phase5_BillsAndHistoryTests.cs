@@ -11,6 +11,8 @@ namespace CoffeeShop.Tests.ScenarioTests
     [Category("Phase5")]
     public class Phase5_BillsAndHistoryTests : BaseTest
     {
+        [OneTimeSetUp]
+        public void FixtureSetup() => ScenarioBaseline.EnsureMemberHv1Usable();
         private void EnsurePhase5Prepared()
         {
             if (!string.IsNullOrEmpty(ScenarioContext.BillB6) &&

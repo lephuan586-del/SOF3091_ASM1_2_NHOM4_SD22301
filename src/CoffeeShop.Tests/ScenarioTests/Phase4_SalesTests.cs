@@ -11,6 +11,8 @@ namespace CoffeeShop.Tests.ScenarioTests
     [Category("Phase4")]
     public class Phase4_SalesTests : BaseTest
     {
+        [OneTimeSetUp]
+        public void FixtureSetup() => ScenarioBaseline.EnsureMemberHv1Usable();
         private PosPage OpenPosAsNv01()
         {
             return SessionLogin.AsEmployee(Driver, Wait, Settings, ScenarioData.Nv01Email, ScenarioData.Nv01Pass);

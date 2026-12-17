@@ -11,6 +11,8 @@ namespace CoffeeShop.Tests.ScenarioTests
     [Category("Phase7")]
     public class Phase7_ReportsTests : BaseTest
     {
+        [OneTimeSetUp]
+        public void FixtureSetup() => ScenarioBaseline.EnsureMemberHv1Usable();
         private ReportsPage OpenReportsAsManager()
         {
             SessionLogin.AsManager(Driver, Wait, Settings, ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);

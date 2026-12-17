@@ -57,11 +57,36 @@ Nguồn dữ liệu: `TestReports/Run_20261210_212108/results.json` (202 test ca
 
 ## Sau tối ưu
 
-_Sẽ cập nhật sau khi chạy đo lại._
+Các lần chạy đo lại (Chrome headless, `Scripts/run-all.ps1`, reset DB mỗi lần):
+
+| Lần chạy | Thời gian | PASS | FAIL | SKIPPED | Ghi chú |
+|---|---:|---:|---:|---:|---|
+| Run_20261217_175837 | 12,21 phút | 125 | 58 | 19 | Trước loạt sửa race/locator |
+| Run_20261217_194251 | 16,57 phút | 131 | 52 | 19 | App bị stall ngẫu nhiên (ping 10-30s) trong các cửa sổ ~5 phút |
+| Run_20261217_204435 | 14,39 phút | 131 | 52 | 19 | Sau sửa locator + logout dropdown; vẫn còn cửa sổ stall của app |
+
+### So với baseline (Run_20261210_212108)
+
+- PASS tăng 61 → 131-133; FAIL giảm 100 → ~50 nhờ hết lỗi dây chuyền và chờ timeout lãng phí.
+- Chỉ 1 test baseline-PASS chuyển FAIL: **TC-PQ-N01** — do thay đổi chính sách phân quyền phía app (`CategoriesController` cho phép EmployeeOrManager), kỳ vọng test đã lỗi thời so với app hiện tại, không phải do tối ưu hạ tầng.
+- Thời gian chưa đạt mục tiêu ≤8 phút trên máy này: nguyên nhân chính là **ứng dụng bị stall ngẫu nhiên** (request `/Login/Login` mất 10-30 giây trong các cửa sổ vài phút, đo bằng monitor độc lập) cộng RAM máy chỉ 8GB (còn trống ~2GB) khiến Chrome + app + dotnet test tranh tài nguyên. Khi không có stall, phần lớn test chạy 0,5-3 giây.
+
+### Top test chậm sau tối ưu (Run_20261217_204435)
+
+| TcId | Trạng thái | Thời gian | Nguyên nhân |
+|---|---|---:|---|
+| TC-UC19-P02 | FAIL | ~74s | App stall + thiếu `#MaxRedeemPct` trên app đang chạy (bản view cũ) |
+| TC-UC15-P01 | PASS | ~48s | App stall lúc submit đăng ký |
+| TC-UC05-N06/N05 | FAIL | ~26-29s | App stall + timeout chờ attach hội viên |
+| TC-UC08-P01/N01/N03 | FAIL→(đã sửa logout) | ~18-22s | Trước sửa: nút Đăng xuất nằm trong dropdown, click timeout |
 
 ## Danh sách thay đổi
 
-_Sẽ cập nhật theo từng commit._
+- **B — gốc rễ timeout:** `BasePage.IsDisplayedQuick`/`WaitAnyVisible` cho mọi kiểm tra "không hiển thị"; `PollingIntervalMs=100`; fail-fast sau đăng nhập; `ScenarioBaseline.RestoreUser` + gọi trong `finally`/TearDown + tự chữa 1 lần khi login fail (`AutoRestoreUserOnLoginFailure`).
+- **C — tái sử dụng trình duyệt:** `BrowserSession` giữ 1 ChromeDriver cho cả run (tắt incognito, `PageLoadStrategy=Eager`, tắt ảnh/extension/background networking); cleanup mỗi test = đóng cửa sổ phụ + dismiss alert + xóa storage/cookie; tự phục hồi driver chết; `SlowTestRecycleBrowserMs` recycle khi test treo.
+- **D — cookie-cache login:** `SessionCache`/`SessionLogin.AsEmployee|AsManager` cho test không kiểm thử đăng nhập; `Invalidate` khi test đổi tài khoản; giữ UI login thật ở UC01/UC02/UC03/UC04/UC11/DX/PQ.
+- **E — đóng gói:** `Scripts/run-all.ps1` (reset DB → chờ app → build → test → tổng kết), `Scripts/run-demo.ps1 -Phases`, `ConfigReader` bind đầy đủ `TestSettings`, README cập nhật 202 test chạy tuần tự.
+- **Sửa race/locator (commit a3cb416, 82b1daf):** `WaitForSubmitOutcome`/`WaitForGetSubmit` cho form POST/GET (Drinks, Promotions, AdminBills, Reports, Schedules); `PosPage.Logout` mở dropdown; selector `form[method='get'] button` cho các form lọc; `DbHelper` retry đọc member; `SchedulesPage.GetTableText` retry stale; `BrowserSession` bỏ `about:blank` + `SessionLogin` bỏ qua trang trung gian khi đã ở domain app (tiết kiệm ~1-2 page load/test).
 
 ## Công tắc cấu hình
 
@@ -75,6 +100,8 @@ Các cấu hình nằm trong `src/CoffeeShop.Tests/appsettings.json` section `Te
 - `PageLoadStrategy` (mặc định `Eager`).
 - `SessionCacheEnabled` (mặc định true): đăng nhập cookie-cache cho test không kiểm thử đăng nhập.
 - `AutoRestoreUserOnLoginFailure` (mặc định true): tự khôi phục tài khoản chuẩn và đăng nhập lại một lần khi cookie/session bị lệch.
+- `SlowTestRecycleBrowserMs` (mặc định 30000, 0 = tắt): test chạy quá ngưỡng sẽ khiến browser được khởi động lại cho test tiếp theo.
+- `ReuseBrowser=false`: quay về hành vi cũ — ChromeDriver mới cho mỗi test (kèm `UseIncognito`, `PageLoadStrategy=Normal` nếu cần).
 
 ## Ghi chú song song hóa
 

@@ -110,6 +110,13 @@ namespace CoffeeShop.Tests.Utils
             options.AddArgument("--disable-notifications");
             options.AddArgument("--disable-features=PasswordLeakDetection");
             options.AddArgument("--window-size=1920,1080");
+            if (!string.IsNullOrWhiteSpace(settings.ExtraChromeArgs))
+            {
+                foreach (var arg in settings.ExtraChromeArgs.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    options.AddArgument(arg);
+                }
+            }
 
             if (Enum.TryParse<OpenQA.Selenium.PageLoadStrategy>(settings.PageLoadStrategy, true, out var pageLoadStrategy))
             {

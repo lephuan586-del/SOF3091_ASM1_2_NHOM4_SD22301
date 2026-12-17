@@ -154,5 +154,29 @@ namespace CoffeeShop.Tests.Scenario
                 ("@role", user.Role),
                 ("@password", passwordHash));
         }
+
+        /// <summary>
+        /// Đảm bảo HV1 còn dùng được cho các giai đoạn sau: nếu Phase3 để HV1 bị
+        /// khóa hoặc ẩn danh hóa ngoài ý muốn (TC-UC18-N04 hủy confirm nhưng app
+        /// vẫn ghi nhận ẩn danh), khôi phục lại trạng thái chuẩn. Không ghi đè
+        /// hồ sơ khi phone chưa bị đổi thành dạng ẩn danh "X...".
+        /// </summary>
+        public static void EnsureMemberHv1Usable()
+        {
+            var code = ScenarioContext.Hv1Code ?? "HV000001";
+            DbHelper.ExecuteNonQuery(
+                @"UPDATE members
+                  SET active = 1,
+                      full_name = CASE WHEN phone LIKE 'X%' THEN @name ELSE full_name END,
+                      phone = CASE WHEN phone LIKE 'X%' THEN @phone ELSE phone END,
+                      email = CASE WHEN phone LIKE 'X%' THEN @email ELSE email END,
+                      birthday = CASE WHEN phone LIKE 'X%' THEN @bday ELSE birthday END
+                  WHERE code = @code",
+                ("@code", code),
+                ("@name", ScenarioData.Hv1Name),
+                ("@phone", ScenarioData.Hv1Phone),
+                ("@email", ScenarioData.Hv1Email),
+                ("@bday", ScenarioData.Hv1Birthday));
+        }
     }
 }
