@@ -68,6 +68,9 @@ Các lần chạy đo lại (Chrome headless, `Scripts/run-all.ps1`, reset DB m�
 | Run_20261217_221844 | **11,79 phút** | **145** | **45** | **12** | Sau tự chữa HV1 + ExtraChromeArgs; chỉ còn 1 stall window ở UC26 (~3 phút) |
 | Run_20261217_223249 | 14,02 phút | 140 | 49 | 13 | Cùng code 221844; thêm stall window UC10/UC26 + flake UC25-N06/UC26-P04 |
 | Run_20261217_225411 | 14,05 phút | 145 | 45 | 12 | Sau fix GET-form navigation + UnknownErrorException; trạng thái giống hệt 221844 |
+| Run_20261217_231538 | **10,92 phút** | **146** | **44** | **12** | Sau fix alert UC05-N03; stall window dời sang UC15 (~2 phút); UC18-P01 flake stale-element (đã fix selector) |
+| Run_20261217_233058 | 11,70 phút | 146 | 44 | 12 | Sau fix GET-filter UC18; flake UC18-N04 (race dialog confirm) |
+| Run_20261217_234557 | 12,98 phút | 145 | 45 | 12 | Lần chạy cuối nghiệm thu; cascade từ UC18-P02 (đã fix chờ modal) |
 
 ### So với baseline (Run_20261210_212108)
 
