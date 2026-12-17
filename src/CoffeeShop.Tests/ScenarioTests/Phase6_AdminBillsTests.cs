@@ -1,6 +1,7 @@
 using CoffeeShop.Tests.Base;
 using CoffeeShop.Tests.Pages;
 using CoffeeShop.Tests.Scenario;
+using CoffeeShop.Tests.Utils;
 using NUnit.Framework;
 using OpenQA.Selenium;
 
@@ -12,9 +13,7 @@ namespace CoffeeShop.Tests.ScenarioTests
     {
         private AdminBillsPage OpenAdminBills()
         {
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            login.LoginAsManager(ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
+            SessionLogin.AsManager(Driver, Wait, Settings, ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
             var page = new AdminBillsPage(Driver, Wait);
             page.Open(Settings.BaseUrl);
             return page;

@@ -1,6 +1,7 @@
 using CoffeeShop.Tests.Base;
 using CoffeeShop.Tests.Pages;
 using CoffeeShop.Tests.Scenario;
+using CoffeeShop.Tests.Utils;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
@@ -13,16 +14,12 @@ namespace CoffeeShop.Tests.ScenarioTests
     {
         private void LoginStaff()
         {
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            login.LoginAsEmployee(ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
+            SessionLogin.AsEmployee(Driver, Wait, Settings, ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
         }
 
         private void LoginManager()
         {
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            login.LoginAsManager(ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
+            SessionLogin.AsManager(Driver, Wait, Settings, ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
         }
 
         // ==================== UC15: ĐĂNG KÝ HỘI VIÊN ====================

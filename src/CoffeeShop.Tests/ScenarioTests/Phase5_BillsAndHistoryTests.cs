@@ -1,6 +1,7 @@
 using CoffeeShop.Tests.Base;
 using CoffeeShop.Tests.Pages;
 using CoffeeShop.Tests.Scenario;
+using CoffeeShop.Tests.Utils;
 using NUnit.Framework;
 using OpenQA.Selenium;
 
@@ -20,9 +21,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             }
 
             // 1. Mở khóa nv02, tạo nv03 (nếu chưa có)
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            login.LoginAsManager(ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
+            var dash = SessionLogin.AsManager(Driver, Wait, Settings, ScenarioData.ManagerEmail, ScenarioData.ManagerPassword);
             var users = new UsersPage(Driver, Wait);
             users.Open(Settings.BaseUrl);
             if (users.ContainsUser(ScenarioData.Nv02Email) && users.GetUserStatus(ScenarioData.Nv02Email) == "Bị khóa")
@@ -35,12 +34,10 @@ namespace CoffeeShop.Tests.ScenarioTests
                 users.CreateUser(ScenarioData.Nv03Name, ScenarioData.Nv03Phone, ScenarioData.Nv03Email, ScenarioData.Nv03Pass, false, true);
             }
 
-            var dash = new AdminDashboardPage(Driver, Wait);
             dash.Logout();
 
             // 2. Đăng nhập nv02 lập B6 (1x Cà phê đen 25.000 PAID) và P2 (PENDING)
-            login.LoginAsEmployee(ScenarioData.Nv02Email, ScenarioData.Nv02Pass);
-            var pos = new PosPage(Driver, Wait);
+            var pos = SessionLogin.AsEmployee(Driver, Wait, Settings, ScenarioData.Nv02Email, ScenarioData.Nv02Pass);
             pos.AddDrinkByName(ScenarioData.DrinkBlackCoffee, 1);
             pos.WaitForTotalNonZero();
             pos.OpenPayModal();
@@ -57,7 +54,7 @@ namespace CoffeeShop.Tests.ScenarioTests
             pos.Logout();
 
             // 3. Đăng nhập nv01 lập P1 (2x Cà phê sữa + 1x Trà đào, PENDING)
-            login.LoginAsEmployee(ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
+            pos = SessionLogin.AsEmployee(Driver, Wait, Settings, ScenarioData.Nv01Email, ScenarioData.Nv01Pass);
             pos.AddDrinkByName(ScenarioData.DrinkMilkCoffee, 2);
             pos.AddDrinkByName(ScenarioData.DrinkPeachTea, 1);
             pos.WaitForTotalNonZero();
@@ -68,9 +65,7 @@ namespace CoffeeShop.Tests.ScenarioTests
 
         private void LoginAs(string email, string pass)
         {
-            var login = new LoginPage(Driver, Wait);
-            login.Open(Settings.BaseUrl);
-            login.LoginAsEmployee(email, pass);
+            SessionLogin.AsEmployee(Driver, Wait, Settings, email, pass);
         }
 
         // ==================== UC08: XEM DANH SÁCH HÓA ĐƠN CÁ NHÂN ====================
