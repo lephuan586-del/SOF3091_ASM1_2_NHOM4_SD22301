@@ -35,4 +35,16 @@ namespace CoffeeShop.Tests.Config
         public string Staff3Email { get; set; } = "nv03@domixi.vn";
         public string Staff3Password { get; set; } = "Nhanvien@123";
     }
+
+    /// <summary>Cấu hình xuất báo cáo Excel (section "Report" trong appsettings.json).</summary>
+    public class ReportSettings
+    {
+        public string ProjectName { get; set; } = "Hệ thống quản lý quán cà phê DoMixi Drink";
+        public string ReferenceDocument { get; set; } = "NET108_LAB2_NHOM2_SD22301_CapNhat.docx";
+        public string CreatedBy { get; set; } = "Nhóm 4 - SD22301";
+        /// <summary>true: liệt kê cả test case chưa chạy trong lần này với STATUS = N/A.</summary>
+        public bool IncludeNotRun { get; set; } = false;
+        /// <summary>true: tạo thêm sheet "Tổng hợp" và "Bug" cạnh sheet "TestCase".</summary>
+        public bool IncludeSummarySheets { get; set; } = true;
+    }
 }
