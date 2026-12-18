@@ -6,6 +6,7 @@ namespace CoffeeShop.Tests.Config
     public static class ConfigReader
     {
         public static TestSettings Settings { get; }
+        public static ReportSettings Report { get; }
 
         static ConfigReader()
         {
@@ -19,6 +20,8 @@ namespace CoffeeShop.Tests.Config
             Settings = new TestSettings();
             configuration.GetSection("TestSettings").Bind(Settings);
             configuration.GetSection("Accounts").Bind(Settings);
+            Report = new ReportSettings();
+            configuration.GetSection("Report").Bind(Report);
 
             // Cho phép cấu hình cũ ở root hoặc biến môi trường phẳng.
             var baseUrl = configuration["BaseUrl"];
