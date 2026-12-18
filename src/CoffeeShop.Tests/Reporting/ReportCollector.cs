@@ -121,6 +121,19 @@ namespace CoffeeShop.Tests.Reporting
                     TestContext.Progress.WriteLine($"[PDF ERROR] Không thể tạo báo cáo PDF: {ex.Message}");
                 }
 
+                string excelPath = string.Empty;
+                try
+                {
+                    excelPath = ExcelReportExporter.ExportExcelReport(_currentRun, _currentRunDir);
+                    TestContext.Progress.WriteLine($"[EXCEL] Báo cáo Excel: {excelPath}");
+                }
+                catch (Exception ex)
+                {
+                    var logPath = Path.Combine(_currentRunDir, "excel-error.log");
+                    File.WriteAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Lỗi tạo Excel: {ex}");
+                    TestContext.Progress.WriteLine($"[EXCEL ERROR] Không thể tạo báo cáo Excel: {ex.Message}");
+                }
+
                 history.Add(new RunHistoryEntry
                 {
                     RunId = _currentRun.RunId,
@@ -134,6 +147,7 @@ namespace CoffeeShop.Tests.Reporting
                     ManualCount = _currentRun.ManualCount,
                     PassRate = _currentRun.PassRate,
                     PdfPath = pdfPath,
+                    ExcelPath = excelPath,
                     ResultsJsonPath = resultsJsonPath,
                     MachineName = _currentRun.MachineName
                 });

@@ -51,6 +51,7 @@ namespace CoffeeShop.Tests.Reporting
         public int ManualCount { get; set; }
         public double PassRate { get; set; }
         public string PdfPath { get; set; } = string.Empty;
+        public string ExcelPath { get; set; } = string.Empty;
         public string ResultsJsonPath { get; set; } = string.Empty;
         public string MachineName { get; set; } = string.Empty;
     }
