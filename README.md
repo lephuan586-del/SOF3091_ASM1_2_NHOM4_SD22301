@@ -2,7 +2,7 @@
 
 Bộ kiểm thử tự động sử dụng **Selenium WebDriver (C# / .NET 8)** và **NUnit 3**, áp dụng mô hình **Page Object Model (POM)**, **Explicit Wait**, **chạy TUẦN TỰ (`ParallelScope.None`)** vì 202 test case dùng chung dữ liệu (hóa đơn B1–B6, phiếu P1–P2, hội viên HV1–HV4, tài khoản nv01–nv03), và **tự động chụp ảnh màn hình khi test thất bại**.
 
-Báo cáo sau mỗi lần chạy: `TestReports/Run_<timestamp>/` gồm `results.json`, `BaoCaoKiemThu_*.pdf` và `Screenshots/` (cập nhật `TestReports/run-history.json`).
+Báo cáo sau mỗi lần chạy: `TestReports/Run_<timestamp>/` gồm `results.json`, `BaoCaoKiemThu_*.pdf`, `TestCase_CoffeeShop_KetQua_*.xlsx` và `Screenshots/` (cập nhật `TestReports/run-history.json`). Bản sao mới nhất của Excel: `TestReports/TestCase_CoffeeShop_KetQua_Latest.xlsx`.
 
 ## 1. Cấu trúc dự án
 
@@ -73,6 +73,35 @@ dotnet test src/CoffeeShop.Tests/CoffeeShop.Tests.csproj --no-build --filter "Te
 | `AutoRestoreUserOnLoginFailure` | `true` | Tự khôi phục baseline khi login tài khoản chuẩn thất bại |
 
 Chi tiết tối ưu hiệu năng và cách quay về hành vi cũ: `docs/PERFORMANCE.md`.
+
+## 3b. Báo cáo Excel
+
+Sau mỗi lần chạy, hệ thống tự động điền kết quả vào file Excel theo mẫu `src/CoffeeShop.Tests/Templates/TestCase_CoffeeShop.xlsx` (ClosedXML, không ghi đè file mẫu) và xuất:
+
+- `TestReports/Run_<timestamp>/TestCase_CoffeeShop_KetQua_<RunId>.xlsx` — sheet `TestCase` (đủ 202 TC: PRE-CONDITION, TEST STEPS, TEST DATA, EXPECTED/ACTUAL RESULT, STATUS), kèm sheet `Tổng hợp` (thống kê theo chức năng, công thức tự cập nhật) và `Bug` (danh sách test FAIL).
+- `TestReports/TestCase_CoffeeShop_KetQua_Latest.xlsx` — bản sao mới nhất để tiện mở khi demo.
+
+Lỗi xuất Excel được ghi vào `excel-error.log` trong thư mục lần chạy và **không** ảnh hưởng PDF, `results.json` hay `run-history.json`.
+
+### Cấu hình (section `Report` trong appsettings.json)
+
+| Khóa | Mặc định | Ý nghĩa |
+| :--- | :--- | :--- |
+| `ProjectName` | `Hệ thống quản lý quán cà phê DoMixi Drink` | Điền vào ô Project Name |
+| `ReferenceDocument` | `NET108_LAB2_NHOM2_SD22301_CapNhat.docx` | Điền vào ô Reference Document |
+| `CreatedBy` | `Nhóm 4 - SD22301` | Điền vào ô Created by |
+| `IncludeNotRun` | `false` | `true`: liệt kê cả TC chưa chạy với STATUS `N/A` |
+| `IncludeSummarySheets` | `true` | `false`: chỉ xuất sheet `TestCase` |
+
+### Xuất lại Excel từ kết quả cũ
+
+Không cần chạy lại bộ test — dùng `ExcelReportExporter.ExportFromResultsJson`:
+
+```csharp
+// Trong test/code C# bất kỳ:
+var path = ExcelReportExporter.ExportFromResultsJson(
+    @"TestReports\Run_20261210_212108\results.json"); // output mặc định cạnh results.json
+```
 
 ## 4. Danh sách Test theo giai đoạn (202 TC)
 
